@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>數學動態探究室｜張仲緯</title>
-  <meta name="description" content="國中數學互動網頁作品集：因式分解、費馬點、蒙提霍爾、螺旋座標等可直接操作的數學探究。">
+  <title>張仲緯｜數學互動教材與教學系統</title>
+  <meta name="description" content="國中數理資優班數學教師張仲緯的作品集：因式分解、費馬點、螺旋座標等互動數學教材，以及 IGP 會議填寫、資優班教室日誌等教學系統。">
   <style>
     :root {
       --bg: #f6f5f1;
@@ -16,6 +16,7 @@
       --geometry: #0c8a6b;
       --prob: #c2410c;
       --apply: #8a3ffc;
+      --sys: #0f6e6e;
       --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05);
     }
     @media (prefers-color-scheme: dark) {
@@ -29,6 +30,7 @@
         --geometry: #3ccf9f;
         --prob: #ff8a4c;
         --apply: #b48cff;
+        --sys: #4fd1c5;
         --shadow: none;
       }
     }
@@ -83,6 +85,8 @@
     #geometry { --accent: var(--geometry); }
     #probability { --accent: var(--prob); }
     #applied { --accent: var(--apply); }
+    #systems { --accent: var(--sys); }
+    .sec-intro { color: var(--muted); font-size: .95rem; margin: -6px 0 16px; max-width: 46em; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 
@@ -123,12 +127,12 @@
 
   <header>
     <div class="wrap">
-      <p class="eyebrow">Interactive Math Explorations</p>
+      <p class="eyebrow">張仲緯・國中數理資優班數學教師</p>
       <h1>數學動態探究室</h1>
-      <p class="lead">動手拖一拖、改一改數字，看看數學規律怎麼長出來。每個作品都能直接在瀏覽器裡操作，建議用電腦或平板開啟。</p>
+      <p class="lead">動手拖一拖、改一改數字，看看數學規律怎麼長出來。每個作品都能直接在瀏覽器裡操作，建議用電腦或平板開啟。也收錄了我為資優班開發的教學與行政系統。</p>
       <div class="meta">
-        <span>張仲緯 設計・製作</span>
-        <span>8 個互動作品</span>
+        <span>8 個互動數學作品</span>
+        <span>2 套教學系統</span>
       </div>
     </div>
   </header>
@@ -139,6 +143,7 @@
       <a href="#geometry">幾何與空間</a>
       <a href="#probability">機率</a>
       <a href="#applied">應用與模擬</a>
+      <a href="#systems">教學與行政系統</a>
     </div>
   </nav>
 
@@ -150,15 +155,15 @@
         <a class="card" href="factorization.html">
           <h3>因式分解大師</h3>
           <p class="en">Factorization Challenge</p>
-          <p class="desc">用十字交乘把 ax² + bx + c 拆成兩個一次式。有單題練習、限時衝刺、生存挑戰三種模式，難度分三級。</p>
-          <div class="tags"><span class="tag">十字交乘</span><span class="tag">遊戲</span></div>
+          <p class="desc">用十字交乘把 ax² + bx + c 拆成兩個一次式。有單題練習、限時衝刺、生存挑戰，也可以兩人搶答對戰；成績會進全班排行榜。</p>
+          <div class="tags"><span class="tag">十字交乘</span><span class="tag">遊戲</span><span class="tag">雙人對戰</span></div>
           <span class="go">開始挑戰 →</span>
         </a>
         <a class="card" href="spiral-robot.html">
           <h3>螺旋機器人</h3>
           <p class="en">Spiral Coordinates</p>
-          <p class="desc">機器人從原點繞著方形螺旋往外走。輸入 n 看它停在哪個座標，或反過來給座標找出 n；四個轉角藏著平方數的規律。</p>
-          <div class="tags"><span class="tag">坐標平面</span><span class="tag">數列規律</span></div>
+          <p class="desc">機器人繞著方形螺旋往外走。先找出四個轉角的一般式，再只用公式算出第 n 步的位置；打開質數模式，看看質數為什麼排成斜線。</p>
+          <div class="tags"><span class="tag">坐標平面</span><span class="tag">一般式</span><span class="tag">質數</span></div>
           <span class="go">開始探索 →</span>
         </a>
         <a class="card" href="infinite-sqrt.html">
@@ -224,10 +229,31 @@
       </div>
     </section>
 
+    <section id="systems">
+      <div class="sec-head"><h2>教學與行政系統</h2><span class="count">2 套系統</span></div>
+      <p class="sec-intro">為資優班實際工作開發、目前在校內使用的系統，以 Google Apps Script 建置。為保護學生資料，這裡提供的是資料全部虛構的示範版。</p>
+      <div class="grid">
+        <a class="card" href="systems/igp.html">
+          <h3>IGP 會議填寫系統</h3>
+          <p class="en">Individualized Guidance Plan</p>
+          <p class="desc">資優班教師、普通班導師、家長三方各自登入，線上填寫觀察、勾選標籤自動成句、線上簽名，最後一鍵產出會議紀錄 PDF。</p>
+          <div class="tags"><span class="tag">三種身分權限</span><span class="tag">線上簽名</span><span class="tag">Apps Script</span></div>
+          <span class="go">看介紹與示範 →</span>
+        </a>
+        <a class="card" href="systems/diary.html">
+          <h3>資優班教室日誌系統</h3>
+          <p class="en">Classroom Log</p>
+          <p class="desc">依學期行事曆顯示本週課表，點一下課堂就能記錄課程內容與每位學生的表現標籤，一鍵匯出週報表。</p>
+          <div class="tags"><span class="tag">課表</span><span class="tag">學生表現紀錄</span><span class="tag">Apps Script</span></div>
+          <span class="go">看介紹與示範 →</span>
+        </a>
+      </div>
+    </section>
+
   </main>
 
   <footer>
-    <div class="wrap">張仲緯 設計・製作｜所有作品皆以 HTML / JavaScript 開發，於瀏覽器中直接執行。</div>
+    <div class="wrap">張仲緯 設計・製作｜互動教材以 HTML / JavaScript 開發，教學系統以 Google Apps Script 開發。</div>
   </footer>
 
 </body>

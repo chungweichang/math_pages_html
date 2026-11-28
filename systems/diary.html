@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資優班教室日誌系統｜張仲緯</title>
+  <meta name="description" content="資優班抽離課程的課堂紀錄系統：依學期行事曆自動顯示本週課表，點一下就能記錄課程與每位學生的表現，並匯出週報表。以 Google Apps Script 開發。">
+  <link rel="stylesheet" href="system.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb"><a href="../">← 回作品集</a></nav>
+
+    <header class="hero">
+      <p class="eyebrow">教學與行政系統</p>
+      <h1>資優班教室日誌系統</h1>
+      <p class="lead">資優班的抽離課程跨年級、跨組別，每一節課都要留下紀錄。這個系統依學期行事曆自動顯示本週課表，點一下課堂就能記錄課程內容與每位學生的表現，週末一鍵匯出報表。</p>
+      <div class="chips">
+        <span class="chip">Google Apps Script</span><span class="chip">Google 試算表</span><span class="chip">Google 文件範本</span>
+        <span class="chip">多位教師共用</span><span class="chip">學生表現標籤</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="diary-demo.html">開啟示範版</a>
+        <a class="btn ghost" href="#features">看主要功能</a>
+      </div>
+      <figure class="hero-shot">
+        <img src="img/diary-schedule.webp" alt="教師登入後看到的本週課表，已填寫的課堂顯示綠色勾勾" width="1600" height="1093">
+        <figcaption>登入後直接看到本週課表與週次：綠色是已填寫，白色是還沒寫的課（示範資料）</figcaption>
+      </figure>
+    </header>
+
+    <section>
+      <h2>要解決的問題</h2>
+      <div class="roles">
+        <div class="card"><h3>課程分散</h3><p class="muted">抽離課程分成好幾組，每組學生不同，每週的課表還會隨寒暑輔改變。</p></div>
+        <div class="card"><h3>紀錄不易累積</h3><p class="muted">紙本日誌寫完就收起來，要回頭找某位學生一整學期的表現很困難。</p></div>
+        <div class="card"><h3>需要佐證資料</h3><p class="muted">IGP 會議與期末回饋都需要具體的課堂觀察，平時就要有系統地記下來。</p></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>主要功能</h2>
+
+      <div class="feature">
+        <div class="text">
+          <span class="num">01</span>
+          <h3>課表跟著學期行事曆走</h3>
+          <p>設定好各學期與寒暑輔的起訖日，系統就會自動判斷今天是第幾學期第幾週，顯示這段期間的課表。換學期可以把整份課表複製過去。</p>
+          <p class="muted">多位教師共用同一套系統，各自排自己的課、只看自己的課表。</p>
+        </div>
+        <div class="card">
+          <h3>每一節要記錄什麼</h3>
+          <ul>
+            <li>課程主題、整體氛圍、特殊事件與教學反思</li>
+            <li>每位學生的出缺席與綜合表現（1～5 分）</li>
+            <li>優勢表現標籤、待協助／注意標籤</li>
+            <li>質性描述（提供「表現亮點」「卡關情況」等句型範本）</li>
+            <li>教師簽名（可以存成常用簽名）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="text">
+          <span class="num">02</span>
+          <h3>點一下課堂就能填</h3>
+          <p>系統自動帶入這一組的學生名單。標籤分成認知、情意、人際三類，點選就好；同一天上了相同主題的其他組，可以用「帶入其他節次」少打一次字。</p>
+          <p class="muted">已經填過的課再點開，會帶出原本的內容，修改後送出即可覆蓋。</p>
+        </div>
+        <figure><img src="img/diary-form.webp" alt="填寫教室日誌的畫面，包含課程主題、整體氛圍與每位學生的紀錄" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+
+      <div class="feature">
+        <div class="text">
+          <span class="num">03</span>
+          <h3>一鍵匯出週報表</h3>
+          <p>可以匯出單一節，或整週的紀錄；整週可以選擇依組別彙整或依日期排列。報表套用學校範本產生 Google 文件與 PDF，標籤會展開成完整說明，方便直接列印歸檔。</p>
+        </div>
+        <figure><img src="img/diary-report.webp" alt="匯出的教室日誌週報表" loading="lazy" width="1600" height="1216"></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>技術與設計重點</h2>
+      <div class="tech">
+        <div class="card"><h3>以 Google 生態系建置</h3><p>Apps Script 當後端、試算表當資料庫、Google 文件當報表範本，學校不需要另外架設伺服器。</p></div>
+        <div class="card"><h3>依日期自動切換期間</h3><p>上下學期與寒暑輔各自有起訖日，課表依期間分段；設定時會檢查日期重疊與學年度是否一致。</p></div>
+        <div class="card"><h3>標籤可以統計</h3><p>試算表只存簡短的標籤代碼，報表再展開成完整描述，日後要統計某位學生的表現也很方便。</p></div>
+        <div class="card"><h3>多位教師共用</h3><p>課表、簽名與日誌都依教師區分，同時填寫時用鎖定機制避免資料互相覆蓋。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="note">
+        <b>關於示範版</b>
+        <ul>
+          <li>畫面與操作和正式系統相同，但學生與日誌內容都是虛構的。</li>
+          <li>學期、課表與已填的日誌會依你打開的日期自動產生，所以任何時候都看得到「本週」。</li>
+          <li>資料只存在你這台裝置的瀏覽器裡，每天自動重設；匯出的報表會直接在瀏覽器開啟，可以列印或另存 PDF。</li>
+        </ul>
+        <div class="cta" style="margin-top:12px"><a class="btn primary" href="diary-demo.html">開啟示範版</a></div>
+      </div>
+    </section>
+  </div>
+
+  <footer><div class="wrap">張仲緯 設計・開發｜臺北市立景興國中 數理資優班</div></footer>
+</body>
+</html>
