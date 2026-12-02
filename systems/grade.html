@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>資優班成績系統｜張仲緯</title>
+  <meta name="description" content="資優班抽離課程的成績系統：老師依自己的計分規則登錄成績，學生和家長登入就能看到成績怎麼算出來、和全班比較，以及剩下的段考要考幾分。以 Google Apps Script 開發。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="system.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb"><a href="../">← 回作品集</a></nav>
+
+    <header class="hero">
+      <p class="eyebrow">教學與行政系統</p>
+      <h1>資優班成績系統</h1>
+      <p class="lead">資優班的抽離課程有自己的作業、小考和段考，計分方式也和普通班不同。老師在這裡設定計分規則、登錄成績；學生和家長登入後，不只看到分數，還看得到每一步怎麼算、和全班比起來在哪裡，以及剩下的段考要考幾分。</p>
+      <div class="chips">
+        <span class="chip">Google Apps Script</span><span class="chip">Google 試算表</span>
+        <span class="chip">四種身分權限</span><span class="chip">計分規則可自訂</span><span class="chip">成績說明與達標試算</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="grade-demo.html">開啟示範版</a>
+        <a class="btn ghost" href="#features">看主要功能</a>
+      </div>
+      <figure class="hero-shot">
+        <img src="img/grade-grid.webp" alt="老師的表格登錄畫面：每位學生一列、每次作業一欄，缺交、補交、請假以顏色標示" width="1600" height="1093">
+        <figcaption>表格登錄：像試算表一樣直接輸入，可以從 Excel 整塊貼上；缺交、補交、請假直接打在格子裡（示範資料）</figcaption>
+      </figure>
+    </header>
+
+    <section>
+      <h2>要解決的問題</h2>
+      <div class="roles">
+        <div class="card"><h3>計分規則各不相同</h3><p class="muted">作業去掉最低一次、小考取最高四次、補交打八折、請假不列計……用試算表公式管理很容易出錯。</p></div>
+        <div class="card"><h3>學生看不懂自己的成績</h3><p class="muted">只給一個學期分數，學生和家長不知道是怎麼算的，也不知道接下來該努力到什麼程度。</p></div>
+        <div class="card"><h3>成績要安全地公開</h3><p class="muted">每位學生只能看自己的成績；全班比較只能給統計數字，不能出現其他同學的分數。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>四種身分，看到的不一樣</h2>
+      <div class="roles">
+        <div class="card">
+          <div class="who">管理者</div>
+          <h3>開課與帳號</h3>
+          <ul>
+            <li>匯入學生名單，自動建立學生與家長帳號、列印通知單</li>
+            <li>開課、指派任課老師、學期結算鎖定</li>
+            <li>資料維護：系統狀態、封存舊學年、備份</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="who">老師</div>
+          <h3>只看自己的課</h3>
+          <ul>
+            <li>設定計分規則與平常成績項目</li>
+            <li>表格登錄、單次登錄（補考、備註）</li>
+            <li>學期總表可以複製到校務系統</li>
+            <li>確認無誤再「公布」給學生</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="who">學生、家長</div>
+          <h3>只看自己（的孩子）</h3>
+          <ul>
+            <li>學期成績的計算過程</li>
+            <li>每一次評量有沒有計入、為什麼</li>
+            <li>和全資優班的統計比較</li>
+            <li>家長有多個孩子時可以切換</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:12px">權限一律在伺服器端判斷；老師還沒公布的成績，學生和家長看不到。</p>
+    </section>
+
+    <section id="features">
+      <h2>主要功能</h2>
+
+      <div class="feature">
+        <div class="text">
+          <span class="num">01</span>
+          <h3>計分規則由老師自己訂</h3>
+          <p>平常成績和段考的比例、段考次數與權重、四捨五入方式都可以設定。每個平常成績項目可以選「全部平均」「取最高 N 次」或「去掉最低 N 次」。</p>
+          <p class="muted">缺交、請假、補交、遲交等狀態各自有規則（算 0 分、不列計、打折），也可以用 A++、A+ 這類等第登錄。只在最後一步四捨五入，中間不會累積誤差。</p>
+        </div>
+        <figure><img src="img/grade-settings.webp" alt="計分設定畫面：學期成績比例、段考補考規則、平常成績項目與計分規則" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+
+      <div class="feature flip">
+        <div class="text">
+          <span class="num">02</span>
+          <h3>學生看得懂自己的成績</h3>
+          <p>學生頁最上面就是學期成績的算式，例如「平常成績 80.1 × 60% ＋ 段考 71 × 40% ＝ 76.46」。往下是每一次作業、小考有沒有計入，灰色的就是依規則被去掉的那幾次。</p>
+          <p class="muted">和全資優班比較只顯示平均、中位數、標準差和分數分布，不會出現任何同學的名字或分數；人數太少時連統計都不顯示。</p>
+        </div>
+        <figure><img src="img/grade-student.webp" alt="學生的成績頁：目前累計成績、計算式、與全資優班的統計比較" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+
+      <div class="feature">
+        <div class="text">
+          <span class="num">03</span>
+          <h3>剩下的段考要考幾分？</h3>
+          <p>還有段考沒考的時候，系統會反過來算：如果平常成績維持現狀，學期想要 60、70、80、90 分，剩下每次段考要考到幾分。</p>
+          <p class="muted">頁面下方還有「統計小教室」，用學生聽得懂的話解釋平均數、中位數、標準差是什麼，順便當成統計課的教材。</p>
+        </div>
+        <figure><img src="img/grade-needed.webp" alt="達標試算：學期成績想達到 60、70、80、90 分，剩下的段考各要考幾分" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+
+      <div class="feature flip">
+        <div class="text">
+          <span class="num">04</span>
+          <h3>用了好幾年也不會變慢</h3>
+          <p>「資料維護」頁會檢查成績筆數、試算表儲存格用量和實際存檔時間，用紅黃綠燈告訴管理者要不要處理。</p>
+          <p class="muted">學年結束後可以一鍵封存：舊學年的成績搬到另一份試算表，學生和老師仍然看得到，主表保持輕巧；需要修改時也能還原。</p>
+        </div>
+        <figure><img src="img/grade-maint.webp" alt="資料維護頁：系統狀態燈號、各學年成績筆數與封存按鈕" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>一個學期的使用流程</h2>
+      <ol class="steps">
+        <li><b>匯入名單</b>　管理者匯入學生名單，系統建立學生與家長帳號，列印帳號通知單。</li>
+        <li><b>開課</b>　設定學年、學期、年級、科目、組別與任課老師，可以沿用上學期的計分設定。</li>
+        <li><b>設定計分規則</b>　老師設定平常成績項目、比例與狀態規則。</li>
+        <li><b>登錄並公布</b>　每次作業、小考、段考後登錄成績，確認無誤再公布給學生。</li>
+        <li><b>學生、家長查詢</b>　隨時登入看成績、算法說明和達標試算。</li>
+        <li><b>學期結算</b>　學期總表複製到校務系統，課程結算鎖定；學年結束後封存。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>技術與設計重點</h2>
+      <div class="tech">
+        <div class="card"><h3>計算引擎獨立</h3><p>成績計算是不讀寫試算表的純函式，老師的總表、學生頁、統計都用同一套算法，結果一定一致。</p></div>
+        <div class="card"><h3>密碼與登入</h3><p>每個帳號各自加鹽，再加上只存在伺服器端的密鑰做多次 HMAC-SHA256；初始密碼隨機產生、第一次登入強制修改；連續輸錯 5 次鎖定 15 分鐘。</p></div>
+        <div class="card"><h3>統計不洩漏個資</h3><p>學生端只拿得到統計量，沒有任何其他同學的分數；人數少於設定值時不顯示，學生端也不顯示最高分、最低分。</p></div>
+        <div class="card"><h3>多人同時使用</h3><p>所有寫入都在鎖定機制內進行，存檔時先寫新資料再清掉舊列，中途出錯也不會留下空白的資料表。</p></div>
+        <div class="card"><h3>操作都有紀錄</h3><p>修改成績、計分設定、帳號都會寫入操作紀錄，誰在什麼時候改了什麼都查得到。</p></div>
+        <div class="card"><h3>長期維運</h3><p>內建系統健康檢查、學年封存與還原、每週自動備份，學校不需要資訊人員也能長期使用。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="note">
+        <b>關於示範版</b>
+        <ul>
+          <li>畫面與操作和正式系統相同，執行的也是同一份程式；學校、老師、學生、成績全部是虛構的。</li>
+          <li>登入頁有四個示範帳號（管理者、理化老師、學生、家長），點一下就能登入，密碼都是 demo。</li>
+          <li>資料只存在你這台電腦的瀏覽器裡，可以隨意修改，左下角可以「重置資料」。封存、備份在示範版不會真的建立 Google 試算表。</li>
+        </ul>
+        <div class="cta" style="margin-top:12px"><a class="btn primary" href="grade-demo.html">開啟示範版</a></div>
+      </div>
+    </section>
+  </div>
+
+  <footer><div class="wrap">張仲緯 設計・開發｜臺北市立景興國中 數理資優班</div></footer>
+</body>
+</html>

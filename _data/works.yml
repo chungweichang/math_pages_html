@@ -77,3 +77,10 @@
   tags: [套印與排版, 資優抽離, 網頁版可直接用]
   link: systems/notice.html
   button: 看介紹、示範與網頁版
+- category: systems
+  title: 資優班成績系統
+  en: Grade Book
+  description: 老師自訂計分規則、像試算表一樣登錄成績；學生和家長看得到成績怎麼算出來、和全班比較，以及剩下的段考要考幾分。
+  tags: [計分規則, 達標試算, Apps Script]
+  link: systems/grade.html
+  button: 看介紹與示範
