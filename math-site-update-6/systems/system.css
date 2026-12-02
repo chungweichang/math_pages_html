@@ -1,0 +1,89 @@
+/* 系統介紹頁共用樣式（與首頁同一套「講義紙感」） */
+:root {
+  --bg: #faf8f3;
+  --surface: #fffefb;
+  --text: #2a2a28;
+  --muted: #6b6861;
+  --line: #e4dfd3;
+  --accent: #2f5d50;
+  --accent-soft: #edf1ea;
+  --shadow: none;
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.75;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+a { color: var(--accent); }
+.crumb { padding: 22px 0 0; font-size: .9rem; }
+.crumb a { text-decoration: none; color: var(--muted); }
+.crumb a:hover { color: var(--accent); }
+
+header.hero { padding: 26px 0 30px; }
+.eyebrow { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+h1 { font-size: clamp(1.8rem, 4.4vw, 2.5rem); line-height: 1.25; margin: 0 0 12px; }
+.lead { font-size: 1.05rem; color: var(--muted); max-width: 42em; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 22px; }
+.chip { font-size: .78rem; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; padding: 10px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { color: var(--accent); background: transparent; }
+.btn:hover { filter: brightness(1.06); }
+.hero-shot { margin-top: 26px; }
+
+section { padding: 30px 0; border-top: 1px solid var(--line); }
+h2 { font-size: 1.35rem; margin: 0 0 14px; }
+h3 { font-size: 1.05rem; margin: 0 0 4px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); background: #fff; }
+figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; text-align: center; }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+.card ul { margin: 8px 0 0; padding-left: 1.2em; }
+.card li { margin: 2px 0; }
+.card .who { font-size: .8rem; color: var(--accent); font-weight: 700; letter-spacing: .04em; }
+
+.feature { display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px; align-items: center; padding: 18px 0; }
+.feature.flip { grid-template-columns: 1.25fr 1fr; }
+.feature.flip .text { order: 2; }
+.feature .num { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.feature.phone figure img { max-width: 300px; margin: 0 auto; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 12px 52px; position: relative; }
+.steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; display: flex; align-items: center; justify-content: center; }
+
+.tech { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.tech .card h3 { font-size: .98rem; }
+.tech .card p { margin: 0; font-size: .93rem; color: var(--muted); }
+
+.note { background: var(--accent-soft); border-radius: 12px; padding: 16px 18px; font-size: .93rem; }
+.note ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+footer { padding: 34px 0 44px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+  .feature, .feature.flip { grid-template-columns: 1fr; gap: 14px; }
+  .feature.flip .text { order: 0; }
+}
+
+/* 講義紙感：明體標題、細框、小圓角 */
+h1, h2, h3 { font-family: var(--serif); letter-spacing: .03em; }
+header.hero { border-bottom: 2px solid var(--text); margin-bottom: 8px; }
+.eyebrow { letter-spacing: .2em; }
+.chip { border-radius: 3px; background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.btn { border-radius: 4px; }
+.card { border-radius: 4px; }
+.steps li { border-radius: 4px; }
+.note { border-radius: 4px; border-left: 3px solid var(--accent); }
+figure img { border-radius: 4px; }
+header.hero + section { border-top: 0; }

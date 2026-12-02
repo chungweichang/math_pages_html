@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGP 會議填寫系統｜張仲緯</title>
+  <meta name="description" content="讓資優班教師、普通班導師與家長三方線上完成資優學生個別輔導計畫（IGP）會議紀錄的系統，以 Google Apps Script 開發。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&display=swap">
+  <link rel="stylesheet" href="system.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav class="crumb"><a href="../">← 回作品集</a></nav>
+
+    <header class="hero">
+      <p class="eyebrow">教學與行政系統</p>
+      <h1>IGP 會議填寫系統</h1>
+      <p class="lead">資優學生每學期都要開一次個別輔導計畫（IGP）會議，需要資優班教師、普通班導師和家長三方的觀察與簽名。這個系統讓三方各自登入、線上填寫與簽名，最後一鍵產出會議紀錄。</p>
+      <div class="chips">
+        <span class="chip">Google Apps Script</span><span class="chip">Google 試算表</span><span class="chip">Google 文件範本</span>
+        <span class="chip">三種身分權限</span><span class="chip">手機可用</span>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="igp-demo.html">開啟示範版</a>
+        <a class="btn ghost" href="#features">看主要功能</a>
+      </div>
+      <figure class="hero-shot">
+        <img src="img/igp-list.webp" alt="資優班教師登入後看到的學生名單，可以依年級、班級與填寫狀態篩選" width="1600" height="1093">
+        <figcaption>資優班教師的學生名單：依年級、班級、填寫狀態篩選，右側圓點顯示三方填寫與簽名進度（示範資料）</figcaption>
+      </figure>
+    </header>
+
+    <section>
+      <h2>要解決的問題</h2>
+      <p>一位資優生的 IGP 會議紀錄，需要三方各寫一段觀察，再加上需求綜合評析、會議決議與五個人的簽名。過去靠紙本或文件檔來回傳遞，常遇到這些狀況：</p>
+      <div class="roles">
+        <div class="card"><h3>內容收集費時</h3><p class="muted">要逐一向導師與家長收件，誰交了、誰還沒交，只能人工追蹤。</p></div>
+        <div class="card"><h3>格式不一致</h3><p class="muted">每個人寫法不同，彙整時還要重新整理，才能填進臺北市特教網的欄位。</p></div>
+        <div class="card"><h3>簽名難湊齊</h3><p class="muted">開會當天不一定所有人都在，事後補簽又要再跑一趟。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>三種身分，看到的不一樣</h2>
+      <div class="roles">
+        <div class="card">
+          <div class="who">資優班教師</div>
+          <h3>權限最大</h3>
+          <ul>
+            <li>看得到所有學生與三方內容</li>
+            <li>填寫資優班觀察、需求綜合評析、會議決議</li>
+            <li>批次套用開會資訊、批次簽名</li>
+            <li>預覽並產出會議紀錄 PDF</li>
+            <li>後台管理名冊、帳號、填寫期間</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="who">普通班導師</div>
+          <h3>只看自己班</h3>
+          <ul>
+            <li>只看得到自己班上的資優生</li>
+            <li>填寫五個向度的在校觀察</li>
+            <li>線上簽名</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="who">家長</div>
+          <h3>只看自己孩子</h3>
+          <ul>
+            <li>只看得到自己的孩子</li>
+            <li>填寫在家觀察與本學期期待</li>
+            <li>家長與學生都可以簽名</li>
+            <li>手機就能完成</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:12px">權限一律在伺服器端判斷：就算有人改了網頁程式，也拿不到不屬於自己的學生資料。</p>
+    </section>
+
+    <section id="features">
+      <h2>主要功能</h2>
+
+      <div class="feature">
+        <div class="text">
+          <span class="num">01</span>
+          <h3>勾選標籤，自動組成通順的描述</h3>
+          <p>五個向度（優勢能力、弱勢能力、學習動機、人際關係、適應能力）對齊臺北市特教網的格式。勾選觀察到的特質，系統會自動組成完整句子，填寫者只要再補上具體事例。</p>
+          <p class="muted">左側同時顯示其他兩方已填的內容，方便互相參照。</p>
+        </div>
+        <figure><img src="img/igp-edit.webp" alt="資優班教師填寫畫面：左側是導師與家長已填的內容，右側勾選標籤後自動產生描述" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+
+      <div class="feature flip phone">
+        <div class="text">
+          <span class="num">02</span>
+          <h3>家長用手機也能填</h3>
+          <p>家長版使用「孩子」當主詞的語句，另外有一組「希望學校協助的方向」標籤。第一次登入會有 30 秒的使用導覽，不需要另外教。</p>
+        </div>
+        <figure><img src="img/igp-parent-phone.webp" alt="家長在手機上填寫的畫面" loading="lazy" width="780" height="1240"></figure>
+      </div>
+
+      <div class="feature">
+        <div class="text">
+          <span class="num">03</span>
+          <h3>不怕斷線，也不怕互相蓋掉</h3>
+          <p>打字的同時就存成瀏覽器草稿，停手 5 秒自動儲存。儲存時只寫入有改動的欄位；如果兩個人同時改了同一欄，系統會把兩個版本都列出來讓你選，不會默默覆蓋。</p>
+          <p class="muted">每一次修改都有紀錄，可以把舊版本帶回來。</p>
+        </div>
+        <div class="card">
+          <h3>其他功能</h3>
+          <ul>
+            <li><b>線上簽名：</b>簽一次存成個人簽名檔，勾選多位學生一次蓋上</li>
+            <li><b>Email 提醒：</b>截止前自動提醒還沒填或還沒簽的導師與家長</li>
+            <li><b>學期轉換：</b>以上學期名單建立新學期，年級自動升級、畢業生自動排除</li>
+            <li><b>歷年檢視：</b>可以切換回過去的學期查看紀錄</li>
+            <li><b>AI 順稿：</b>用 Gemini 修飾文句（填寫畫面會提醒不要輸入學生本名）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div class="text">
+          <span class="num">04</span>
+          <h3>一鍵產出會議紀錄</h3>
+          <p>套用學校的 Word 範本，把三方內容、需求評析、會議決議與所有簽名排進正式的會議紀錄，存成 PDF 放進雲端硬碟。數量多時會自動分批產出。</p>
+          <p class="muted">產出前可以先預覽每個欄位會印出什麼內容。</p>
+        </div>
+        <figure><img src="img/igp-report.webp" alt="產出的 IGP 會議紀錄樣張" loading="lazy" width="1600" height="1093"></figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>一個學期的使用流程</h2>
+      <ol class="steps">
+        <li><b>建立名冊與帳號</b>　資優班教師貼上名冊，系統自動建立導師與家長帳號。</li>
+        <li><b>設定開放期間</b>　分別設定導師與家長的填寫起訖時間。</li>
+        <li><b>三方填寫</b>　各自登入填寫，截止前系統自動寄送提醒。</li>
+        <li><b>開會討論</b>　資優班教師彙整三方觀察，填寫需求綜合評析與會議決議。</li>
+        <li><b>線上簽名</b>　與會者在系統上簽名，不必再傳紙本。</li>
+        <li><b>產出歸檔</b>　一鍵產出全部學生的會議紀錄 PDF。</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>技術與設計重點</h2>
+      <div class="tech">
+        <div class="card"><h3>以 Google 生態系建置</h3><p>Apps Script 當後端、Google 試算表當資料庫、Google 文件當報表範本，學校不需要另外架設伺服器。</p></div>
+        <div class="card"><h3>帳號與權限</h3><p>密碼以雜湊保存；忘記密碼用 Email 驗證碼重設；每次讀寫都在伺服器端檢查權限。</p></div>
+        <div class="card"><h3>避免寫錯人</h3><p>寫入前用「學期、導師、座號、姓名」確認是同一位學生，就算有人排序了試算表也不會寫到別人身上。</p></div>
+        <div class="card"><h3>多人同時使用</h3><p>逐欄儲存加上衝突偵測與鎖定機制，多位老師同時填寫也不會互相覆蓋。</p></div>
+        <div class="card"><h3>突破執行時間限制</h3><p>Apps Script 單次只能執行 6 分鐘，PDF 改成分批產出，網頁自動接續做完。</p></div>
+        <div class="card"><h3>降低使用門檻</h3><p>標籤組句、填寫導覽、手機版面，讓不熟電腦的家長也能自己完成。</p></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="note">
+        <b>關於示範版</b>
+        <ul>
+          <li>畫面與操作和正式系統相同，但學生、家長、老師都是虛構的。</li>
+          <li>資料只存在你這台裝置的瀏覽器裡，不會傳到任何地方；隨時可以按「重置示範資料」。</li>
+          <li>寄信、AI 順稿、名冊匯入等需要連線的功能，示範版只會顯示說明；PDF 改用瀏覽器列印呈現。</li>
+        </ul>
+        <div class="cta" style="margin-top:12px"><a class="btn primary" href="igp-demo.html">開啟示範版</a></div>
+      </div>
+    </section>
+  </div>
+
+  <footer><div class="wrap">張仲緯 設計・開發｜臺北市立景興國中 數理資優班</div></footer>
+</body>
+</html>
