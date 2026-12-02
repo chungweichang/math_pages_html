@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <base target="_top">
+    <title>資優班教室日誌（示範版）</title>
+    <script>
+/* =====================================================================
+ * 資優班教室日誌「示範版」模擬後端
+ * 取代 google.script.run，資料全是虛構的，只存在瀏覽者自己的瀏覽器（localStorage）。
+ * 學期、課表與已填日誌都會依「瀏覽當天」自動產生，任何時候打開都看得到本週課表。
+ * ===================================================================== */
+(function () {
+  'use strict';
+  var LS_KEY = 'diaryDemo:v1';
+  var DAYS = ['星期一', '星期二', '星期三', '星期四', '星期五'];
+  var PERIODS = ['早自習', '第一節', '第二節', '第三節', '第四節', '午休時間', '第五節', '第六節', '第七節', '第八節'];
+  var TERM_NAME = { '上': '第1學期', '下': '第2學期', '寒輔': '寒假輔導課', '暑輔': '暑假輔導課' };
+  var TERM_CLASS = { '上': true, '下': true, '寒輔': false, '暑輔': false };
+
+  /* 標籤與範本：與正式版相同 */
+  var TAGS = {
+    good: {
+      '認知與思考能力': [
+        { k: '高層次提問', t: '能主動提出具批判性或延伸性的問題' }, { k: '跨域聯想', t: '能連結不同單元或領域的概念' },
+        { k: '創意策略', t: '能提出不受標準做法限制的獨特解法' }, { k: '策略靈活', t: '面對難題能靈活轉換解題路徑' },
+        { k: '舉一反三', t: '能將所學概念有效轉化並延伸思考' }, { k: '邏輯嚴密', t: '推理過程嚴謹，論證條理分明' },
+        { k: '直覺敏銳', t: '展現優異的數感與幾何直覺' }, { k: '察覺盲點', t: '能敏銳指出題目或教材的矛盾與盲點' },
+        { k: '深度探究', t: '針對單一問題能持續深入探究' }],
+      '情意態度與任務投入': [
+        { k: '高度投入', t: '課堂專注度高，對挑戰性問題充滿熱忱' }, { k: '強烈好奇', t: '具備高度學習熱忱與求知慾' },
+        { k: '勇於嘗試', t: '不怕犯錯，樂於嘗試未知的解法' }, { k: '挫折容忍', t: '面對反覆失敗仍能保持冷靜並找出錯誤原因' },
+        { k: '自我期許', t: '具備高度自我要求與反思能力' }],
+      '人際互動與領導': [
+        { k: '帶動討論', t: '在小組中能帶動氣氛並統整他人觀點' }, { k: '協助同儕', t: '主動幫助同學理解概念' },
+        { k: '樂於分享', t: '能清晰講述自己的解題脈絡並分享資源' }, { k: '傾聽包容', t: '能專心聆聽並接納不同見解' },
+        { k: '表達說服', t: '具備優異的口語表達與說服力' }]
+    },
+    bad: {
+      '認知與學習習慣': [
+        { k: '留意細節', t: '概念理解正確，但運算或證明細節容易出錯' }, { k: '缺乏驗算', t: '解題速度快，但缺乏檢驗與回顧的習慣' },
+        { k: '抗拒基礎', t: '對基礎或常規的反覆演練缺乏耐心' }, { k: '表達跳躍', t: '思考速度快，但口語或算式紀錄過於跳躍' },
+        { k: '固執己見', t: '過度堅持單一解法，需引導思考其他路徑' }, { k: '時間規劃', t: '時間管理或任務規劃能力有待加強' }],
+      '情意發展與自我調節': [
+        { k: '完美焦慮', t: '完美主義傾向，導致過度焦慮或拖延逃避' }, { k: '遇挫易餒', t: '遭遇瓶頸時容易產生焦慮或放棄的念頭' },
+        { k: '被動排斥', t: '對缺乏興趣的主題明顯排斥、參與被動' }, { k: '略顯分心', t: '狀態疲倦或容易受外在事物干擾' }],
+      '人際互動與社會適應': [
+        { k: '打斷他人', t: '缺乏傾聽耐心，容易打斷他人發言' }, { k: '難納建議', t: '不易接受同儕或老師的建議與批評' },
+        { k: '過度強勢', t: '小組合作時自我中心，難以妥協' }, { k: '游離孤立', t: '游離於團體之外，參與討論意願低落' }]
+    }
+  };
+  var TEMPLATES = [
+    { label: '表現亮點', text: '在進行 ______ 探討時，展現了 ______ 的能力，例如：______。' },
+    { label: '卡關情況', text: '今日在處理 ______ 任務時遇到困難，表現出 ______ 的情緒反應，經引導後 ______。' },
+    { label: '同儕互動', text: '在小組合作中，因為 ______ 狀況與同學發生 ______，後續 ______。' },
+    { label: '獨立研究', text: '文獻探討／資料蒐集進度 ______，在學術倫理與引用上表現 ______。' },
+    { label: '課堂觀察', text: '本節觀察到 ______，推測可能與 ______ 有關，後續將 ______。' },
+    { label: '進步追蹤', text: '相較於先前的 ______，今日在 ______ 已有明顯進展。' },
+    { label: '親師溝通', text: '本次表現已於 ______ 與家長溝通，家長回應 ______，雙方議定 ______。' }
+  ];
+
+  /* ---------------- 日期工具（與正式版相同規則） ---------------- */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmt(d) { return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function toDate(v) { var m = String(v || '').match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function mondayOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function rocYearOf(d) { return d.getFullYear() - 1911 - (d.getMonth() + 1 >= 8 ? 0 : 1); }
+  function weekdayName(d) { return d ? (DAYS[(d.getDay() + 6) % 7] || '') : ''; }
+  function label(p) { return TERM_CLASS[p.term] ? p.year + '學年度 ' + TERM_NAME[p.term] : TERM_NAME[p.term] + '（' + p.start.replace(/-/g, '/') + '～' + p.end.replace(/-/g, '/') + '）'; }
+
+  /* 依今天往前後各一學年產生期間：上學期 8/30～1/20、寒輔、下學期 2/11～6/30、暑輔 */
+  function seedPeriods(today) {
+    var y = rocYearOf(today), out = [];
+    [y - 1, y].forEach(function (roc) {
+      var g = roc + 1911;
+      out.push({ year: String(roc), term: '上', start: g + '-08-30', end: (g + 1) + '-01-20', note: '' });
+      out.push({ year: String(roc), term: '寒輔', start: (g + 1) + '-01-21', end: (g + 1) + '-02-10', note: '' });
+      out.push({ year: String(roc), term: '下', start: (g + 1) + '-02-11', end: (g + 1) + '-06-30', note: '' });
+      out.push({ year: String(roc), term: '暑輔', start: (g + 1) + '-07-01', end: (g + 1) + '-08-29', note: '' });
+    });
+    return out;
+  }
+
+  /* ---------------- 虛構資料 ---------------- */
+  var TEACHERS = [
+    { account: 'demo', password: 'demo', name: '王老師' },
+    { account: 'demo2', password: 'demo', name: '陳老師' }
+  ];
+  var STUDENTS = [
+    ['S801', '陳品妤', '八年級', '八年級數學A,獨立研究-數學組'],
+    ['S802', '黃柏睿', '八年級', '八年級數學A'],
+    ['S803', '吳若晴', '八年級', '八年級數學A,獨立研究-數學組'],
+    ['S804', '劉承恩', '八年級', '八年級數學B'],
+    ['S805', '林子謙', '八年級', '八年級數學B,獨立研究-數學組'],
+    ['S806', '張語彤', '八年級', '八年級數學B'],
+    ['S701', '李沛涵', '七年級', '七年級數學,七年級自然'],
+    ['S702', '蔡宇翔', '七年級', '七年級數學,七年級自然'],
+    ['S703', '周芮安', '七年級', '七年級數學,七年級自然'],
+    ['S704', '楊承佑', '七年級', '七年級數學,七年級自然']
+  ];
+  var GROUPS = ['七年級數學', '七年級自然', '八年級數學A', '八年級數學B', '獨立研究-數學組'];
+  var MY_CLASSES = [
+    ['星期一', '第二節', '八年級數學A', '王老師'], ['星期一', '第六節', '獨立研究-數學組', '王老師'],
+    ['星期二', '第三節', '七年級數學', '王老師'], ['星期三', '第二節', '八年級數學B', '王老師'],
+    ['星期四', '第五節', '八年級數學A', '王老師'], ['星期五', '第一節', '獨立研究-數學組', '王老師'],
+    ['星期二', '第三節', '七年級自然', '陳老師'], ['星期四', '第二節', '七年級自然', '陳老師']
+  ];
+  var TOPICS = {
+    '八年級數學A': ['費馬點探究：拖曳 P 點收集數據', '費馬點：旋轉 60° 的證明'],
+    '八年級數學B': ['因式分解：十字交乘的面積模型', '因式分解：反向探究哪些 c 可以分解'],
+    '七年級數學': ['螺旋座標：找出四個轉角的一般式', '螺旋座標：只用公式定位'],
+    '獨立研究-數學組': ['研究題目聚焦與文獻搜尋', '研究計畫書：研究方法與時程'],
+    '七年級自然': ['觀察與記錄：校園植物']
+  };
+  var VIBES = ['正向氛圍：討論熱烈', '正向氛圍：專注投入', '中性氛圍：狀態平穩'];
+  var SAMPLE = [
+    ['出席', '5', '高層次提問、跨域聯想', '', '能主動追問「如果條件改變會怎樣」，並自己畫圖驗證。'],
+    ['出席', '4', '高度投入', '缺乏驗算', '解題速度快，但兩次答案都沒有回頭驗算，提醒後能自行找出錯誤。'],
+    ['出席', '4', '帶動討論、協助同儕', '', '小組討論時主動統整大家的數據，並幫同組同學說明做法。'],
+    ['遲到', '3', '', '略顯分心', '第一節晚 5 分鐘進教室，前半節狀態較疲倦，後半節逐漸投入。'],
+    ['出席', '5', '邏輯嚴密、表達說服', '', '能用完整的推理說明自己的做法，步驟清楚。'],
+    ['公假', '', '', '', '參加科展校內初賽。']
+  ];
+
+  function seedLogs(today, sched, periods) {
+    var logs = [], igp = [], mon = mondayOf(today), start = addDays(mon, -7);
+    for (var i = 0; i < 12; i++) {
+      var d = addDays(start, i), dow = (d.getDay() + 6) % 7;
+      if (dow > 4 || d > today) continue;
+      var key = periodKeyOf(d, periods); if (!key) continue;
+      sched.forEach(function (r) {
+        if (r[3] !== '王老師' || r[4] !== key || r[0] !== DAYS[dow]) return;
+        if (d.toDateString() === today.toDateString()) return;   // 今天的課留給使用者自己填
+        var group = r[2], period = r[1], ds = fmt(d), id = ds.replace(/\//g, '') + '-' + period + '-' + group;
+        var tp = TOPICS[group] || ['課堂活動'], topic = tp[i % tp.length];
+        logs.push([id, ds, period, group, topic, VIBES[i % VIBES.length], i % 4 === 0 ? '下課前 5 分鐘進行個別回饋。' : '', 'STORED', '王老師', ds + ' 16:2' + (i % 10)]);
+        STUDENTS.filter(function (s) { return s[3].split(',').indexOf(group) >= 0; }).forEach(function (s, j) {
+          var smp = SAMPLE[(i + j) % SAMPLE.length];
+          igp.push([id, s[0], s[1], smp[0], smp[1], smp[2], smp[3], smp[4], ds, group]);
+        });
+      });
+    }
+    return { logs: logs, igp: igp };
+  }
+  function periodKeyOf(d, periods) {
+    for (var i = 0; i < periods.length; i++) {
+      var p = periods[i], s = toDate(p.start), e = toDate(p.end);
+      if (d >= s && d <= e) return p.year + p.term;
+    }
+    return '';
+  }
+
+  function fresh() {
+    var today = new Date(), periods = seedPeriods(today), sched = [];
+    periods.forEach(function (p) { MY_CLASSES.forEach(function (c) { sched.push([c[0], c[1], c[2], c[3], p.year + p.term]); }); });
+    var seeded = seedLogs(today, sched, periods);
+    return {
+      seededOn: fmt(today), periods: periods, schedule: sched, students: STUDENTS.map(function (s) { return s.slice(); }),
+      groups: GROUPS.slice(), logs: seeded.logs, igp: seeded.igp,
+      sig: { '王老師': '', '陳老師': '' }, logSig: {}
+    };
+  }
+
+  var DB;
+  try { DB = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { DB = null; }
+  // 每天第一次打開就重新產生，日期與週次才會跟著今天走
+  if (!DB || DB.seededOn !== fmt(new Date())) DB = fresh();
+  function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {} }
+  persist();
+  window.DIARY_DEMO_RESET = function () { try { localStorage.removeItem(LS_KEY); } catch (e) {} };
+
+  function periodList() {
+    return DB.periods.slice().sort(function (a, b) { return a.start < b.start ? -1 : 1; }).map(function (p) {
+      return { year: p.year, term: p.term, key: p.year + p.term, start: p.start, end: p.end, note: p.note || '', label: label(p), isClass: !!TERM_CLASS[p.term] };
+    });
+  }
+  function tagText(key) {
+    var out = '';
+    ['good', 'bad'].forEach(function (kind) { Object.keys(TAGS[kind]).forEach(function (cat) { TAGS[kind][cat].forEach(function (o) { if (o.k === key) out = o.k + '（' + o.t + '）'; }); }); });
+    return out || key;
+  }
+  function expandTags(str) {
+    return String(str || '').split(/[、,，]/).map(function (s) { return s.trim(); }).filter(Boolean)
+      .map(function (s) { return s.indexOf('其他：') === 0 ? s : tagText(s); }).join('；');
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------------- 匯出：產生可列印的 HTML 報表（取代 Google 文件） ---------------- */
+  function buildReport(teacherName, start, end, onlyId, groupBy) {
+    var logs = DB.logs.filter(function (r) {
+      if (onlyId) return r[0] === onlyId;
+      var d = toDate(r[1]); return d && d >= start && d <= end && (!teacherName || r[8] === teacherName);
+    });
+    if (!logs.length) return { success: false, message: '這個區間內沒有已填寫的日誌。' };
+    var gi = function (g) { var i = DB.groups.indexOf(g); return i < 0 ? 999 : i; };
+    logs.sort(function (a, b) {
+      if (groupBy === 'group') { var c = gi(a[3]) - gi(b[3]); if (c) return c; }
+      return (toDate(a[1]) - toDate(b[1])) || (PERIODS.indexOf(a[2]) - PERIODS.indexOf(b[2]));
+    });
+    var nStu = 0, scoreText = { '5': '5 表現優異', '4': '4 表現良好', '3': '3 符合期待', '2': '2 略顯消極', '1': '1 需特別關注' };
+    var blocks = logs.map(function (l) {
+      var recs = DB.igp.filter(function (r) { return r[0] === l[0]; }); nStu += recs.length;
+      var sig = l[7] === 'STORED' ? DB.sig[l[8]] : DB.logSig[l[0]];
+      var d = toDate(l[1]);
+      return '<section class="log"><table class="head"><tr><th>日期</th><td>' + esc(l[1]) + '（' + weekdayName(d).replace('星期', '週') + '）</td><th>節次</th><td>' + esc(l[2]) +
+        '</td><th>組別</th><td>' + esc(l[3]) + '</td></tr><tr><th>課程主題</th><td colspan="5">' + esc(l[4]) + '</td></tr><tr><th>整體氛圍</th><td colspan="5">' + esc(l[5]) +
+        '</td></tr><tr><th>特殊事件</th><td colspan="5">' + (esc(l[6]) || '無') + '</td></tr></table>' +
+        '<table class="stu"><tr><th>學生</th><th>出缺席</th><th>綜合表現</th><th>優勢表現</th><th>待協助／注意</th><th>質性描述</th></tr>' +
+        recs.map(function (r) {
+          return '<tr><td class="nm">' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td>' + esc(scoreText[r[4]] || '—') + '</td><td>' + esc(expandTags(r[5])) +
+            '</td><td>' + esc(expandTags(r[6])) + '</td><td>' + esc(r[7]) + '</td></tr>';
+        }).join('') + '</table><div class="sig">任課教師簽名：' + (sig ? '<img src="' + sig + '">' : '<span class="nm2">' + esc(l[8]) + '</span>') + '</div></section>';
+    }).join('');
+    var range = onlyId ? logs[0][1] : fmt(start) + ' ～ ' + fmt(end);
+    var html = '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>資優班教室日誌 ' + esc(range) + '</title><style>' +
+      'body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#e9edf0;margin:0;color:#111}' +
+      '.bar{position:sticky;top:0;background:#fff;border-bottom:1px solid #ccc;padding:10px 16px;font-size:13px;display:flex;gap:12px;align-items:center}' +
+      '.bar button{padding:6px 14px;border-radius:6px;border:1px solid #0d6efd;background:#0d6efd;color:#fff;cursor:pointer}' +
+      '.page{background:#fff;max-width:794px;margin:18px auto;padding:34px 38px;box-shadow:0 2px 10px rgba(0,0,0,.08)}' +
+      'h1{font-size:18px;text-align:center;margin:0}h2{font-size:13px;text-align:center;font-weight:400;margin:4px 0 2px}.demo{color:#b3352c;text-align:center;font-size:11px;margin-bottom:14px}' +
+      'table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px}th,td{border:1px solid #555;padding:4px 6px;text-align:left;vertical-align:top}th{background:#f1f3f5;white-space:nowrap}' +
+      '.log{margin-bottom:22px;page-break-inside:avoid}.nm{white-space:nowrap}.sig{text-align:right;font-size:12px}.sig img{height:40px;vertical-align:middle}.nm2{font-family:"Kaiti TC","DFKai-SB",serif;font-size:18px}' +
+      '@media print{.bar{display:none}body{background:#fff}.page{box-shadow:none;margin:0;max-width:none}}</style></head><body>' +
+      '<div class="bar"><b>教室日誌報表（示範）</b><span style="flex:1;color:#666">正式版會依學校範本產生 Google 文件與 PDF；示範版直接在瀏覽器顯示。</span><button onclick="window.print()">列印／另存 PDF</button></div>' +
+      '<div class="page"><h1>臺北市立景興國民中學 數理資優班　教室日誌</h1><h2>' + esc(range) + (teacherName ? '　任課教師：' + esc(teacherName) : '') + '</h2>' +
+      '<div class="demo">示範版報表・學生與內容皆為虛構</div>' + blocks + '</div></body></html>';
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    var printUrl = URL.createObjectURL(new Blob([html.replace('</body>', '<script>setTimeout(function(){window.print()},400)<\/script></body>')], { type: 'text/html' }));
+    return { success: true, url: url, pdfUrl: printUrl, count: logs.length, students: nStu };
+  }
+
+  /* ---------------- 後端函式 ---------------- */
+  var API = {
+    login: function (account, password) {
+      var t = TEACHERS.filter(function (x) { return x.account === String(account || '').trim() && x.password === String(password || '').trim(); })[0];
+      if (!t) return { success: false, message: '帳號或密碼不正確。（示範帳號 demo，密碼 demo）' };
+      return { success: true, account: t.account, name: t.name, hasSignature: !!DB.sig[t.name] };
+    },
+    getTeacherSignature: function (name) { var u = DB.sig[name]; return u ? { hasSignature: true, dataUrl: u } : { hasSignature: false }; },
+    saveTeacherSignature: function (name, b64) { if (!b64) return { success: false, message: '簽名是空的。' }; DB.sig[name] = b64; persist(); return { success: true, dataUrl: b64 }; },
+    clearTeacherSignature: function (name) { DB.sig[name] = ''; persist(); return { success: true }; },
+    getSystemData: function () {
+      var set = {};
+      DB.groups.forEach(function (g) { set[g] = true; });
+      DB.students.forEach(function (s) { String(s[3] || '').split(/[,，、]/).forEach(function (g) { g = g.trim(); if (g) set[g] = true; }); });
+      return {
+        schedule: DB.schedule.map(function (r) { return r.slice(); }), students: DB.students.map(function (r) { return r.slice(); }),
+        groups: Object.keys(set).sort(), logIds: DB.logs.map(function (r) { return r[0]; }), periods: periodList(),
+        days: DAYS, periodNames: PERIODS, tags: TAGS, templates: TEMPLATES,
+        config: { school: '臺北市立景興國民中學 數理資優班', hasTemplate: true }
+      };
+    },
+    getPeriods: function () { return { success: true, periods: periodList() }; },
+    savePeriods: function (rows) {
+      try {
+        var clean = [], seen = {};
+        (rows || []).forEach(function (r) {
+          var term = TERM_NAME[r.term] ? r.term : '上', s = toDate(r.start), e = toDate(r.end), y = String(r.year == null ? '' : r.year).trim();
+          if (!y && !s && !e) return;
+          if (!s) throw new Error(TERM_NAME[term] + ' 沒有填開始日。');
+          if (!e) throw new Error(TERM_NAME[term] + ' 沒有填結束日；課表要靠結束日切段，這一欄必填。');
+          if (e < s) throw new Error(TERM_NAME[term] + ' 的結束日早於開始日。');
+          var year = TERM_CLASS[term] ? parseInt(y, 10) : rocYearOf(s);
+          if (!year || year < 100 || year > 200) throw new Error('學年度「' + y + '」不正確，請填民國年（例如 115）。');
+          if (seen[year + term]) throw new Error(year + ' 學年度' + TERM_NAME[term] + ' 重複了，同一個期間只能有一列。');
+          seen[year + term] = true;
+          clean.push({ year: String(year), term: term, start: iso(s), end: iso(e), note: String(r.note || '').trim() });
+        });
+        clean.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+        for (var i = 1; i < clean.length; i++) if (clean[i].start <= clean[i - 1].end) throw new Error('「' + clean[i - 1].year + TERM_NAME[clean[i - 1].term] + '」與「' + clean[i].year + TERM_NAME[clean[i].term] + '」的日期重疊了，請調整起訖日。');
+        DB.periods = clean; persist();
+        return { success: true, count: clean.length, periods: periodList() };
+      } catch (err) { return { success: false, message: err.message }; }
+    },
+    getLogDetail: function (logId) {
+      var id = String(logId).trim(), log = DB.logs.filter(function (r) { return r[0] === id; })[0] || null;
+      return { found: !!log, log: log ? log.slice() : null, records: DB.igp.filter(function (r) { return r[0] === id; }).map(function (r) { return r.slice(); }) };
+    },
+    getRecentLogs: function (teacherName, limit) {
+      var n = Math.max(parseInt(limit, 10) || 15, 1);
+      var rows = DB.logs.filter(function (r) { return !teacherName || r[8] === teacherName; }).slice();
+      rows.sort(function (a, b) { return (toDate(b[1]) - toDate(a[1])) || (PERIODS.indexOf(b[2]) - PERIODS.indexOf(a[2])); });
+      return { success: true, rows: rows.slice(0, n).map(function (r) {
+        return { id: r[0], date: r[1], week: weekdayName(toDate(r[1])), period: r[2], group: r[3], topic: r[4] || '', vibe: r[5] || '', events: r[6] || '' };
+      }) };
+    },
+    createGroup: function (name) {
+      name = String(name || '').trim();
+      if (!name) return { success: false, message: '組別名稱不可空白。' };
+      if (DB.groups.indexOf(name) >= 0) return { success: false, message: '「' + name + '」已經存在。' };
+      DB.groups.push(name); persist(); return { success: true };
+    },
+    saveStudentGrouping: function (groupName, ids) {
+      groupName = String(groupName || '').trim(); if (!groupName) return { success: false, message: '請先選擇組別。' };
+      var picked = (ids || []).map(String);
+      DB.students.forEach(function (s) {
+        var list = String(s[3] || '').split(/[,，、]/).map(function (g) { return g.trim(); }).filter(function (g) { return g && g !== groupName; });
+        if (picked.indexOf(String(s[0])) >= 0) list.push(groupName);
+        s[3] = list.join(',');
+      });
+      persist(); return { success: true, count: picked.length };
+    },
+    saveScheduleSetting: function (updates, teacherName, periodKey) {
+      if (!teacherName) return { success: false, message: '未取得登入教師，請重新登入。' };
+      if (!periodKey) return { success: false, message: '請先選擇要編輯哪一個期間的課表。' };
+      (updates || []).forEach(function (u) {
+        var g = String(u.groupName || '').trim();
+        var idx = -1;
+        DB.schedule.forEach(function (r, i) { if (r[4] === periodKey && r[0] === u.day && r[1] === u.period && r[3] === teacherName) idx = i; });
+        if (idx >= 0) { if (g) DB.schedule[idx][2] = g; else DB.schedule.splice(idx, 1); }
+        else if (g) DB.schedule.push([u.day, u.period, g, teacherName, periodKey]);
+      });
+      persist(); return { success: true };
+    },
+    copySchedule: function (fromKey, toKey, teacherName) {
+      if (!fromKey || !toKey) return { success: false, message: '請選擇來源與目標期間。' };
+      if (fromKey === toKey) return { success: false, message: '來源與目標是同一個期間。' };
+      var mine = DB.schedule.filter(function (r) { return r[3] === teacherName && r[4] === fromKey; });
+      if (!mine.length) return { success: false, message: '來源期間裡沒有您的課。' };
+      DB.schedule = DB.schedule.filter(function (r) { return !(r[3] === teacherName && r[4] === toKey); })
+        .concat(mine.map(function (r) { return [r[0], r[1], r[2], teacherName, toKey]; }));
+      persist(); return { success: true, count: mine.length };
+    },
+    submitDailyLog: function (logRecord, igpRecords, sigPayload, teacherName) {
+      var id = logRecord[0];
+      if (sigPayload === 'USE_STORED' && !DB.sig[teacherName]) return { success: false, message: '尚未儲存常用簽名，請改用手寫或先到系統設定建立。' };
+      DB.logs = DB.logs.filter(function (r) { return r[0] !== id; });
+      DB.igp = DB.igp.filter(function (r) { return r[0] !== id; });
+      if (sigPayload !== 'USE_STORED') DB.logSig[id] = sigPayload;
+      var d = new Date();
+      DB.logs.push(logRecord.concat([sigPayload === 'USE_STORED' ? 'STORED' : 'HAND', teacherName || '', fmt(d) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes())]));
+      (igpRecords || []).forEach(function (r) { DB.igp.push(r.concat([logRecord[1], logRecord[3]])); });
+      persist();
+      return { success: true, message: '儲存成功，共 ' + (igpRecords || []).length + ' 筆學生紀錄。', logId: id };
+    },
+    exportWeekToDoc: function (mondayStr, teacherName, groupBy) {
+      var s = toDate(mondayStr); if (!s) return { success: false, message: '週次日期不正確。' };
+      return buildReport(teacherName, s, addDays(s, 4), null, groupBy);
+    },
+    exportLogToDoc: function (logId) {
+      var row = DB.logs.filter(function (r) { return r[0] === String(logId).trim(); })[0];
+      if (!row) return { success: false, message: '找不到這筆日誌。' };
+      var d = toDate(row[1]); return buildReport(row[8] || '', d, d, row[0]);
+    }
+  };
+
+  /* ---------------- google.script.run 相容層 ---------------- */
+  function runner(ok, no) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (f) { return runner(f, no); };
+        if (name === 'withFailureHandler') return function (f) { return runner(ok, f); };
+        return function () {
+          var args = arguments;
+          setTimeout(function () {
+            try {
+              var fn = API[name];
+              if (!fn) throw new Error('示範版不提供這個功能（' + String(name) + '）。');
+              var res = fn.apply(null, args);
+              ok && ok(res == null ? res : JSON.parse(JSON.stringify(res)));
+            } catch (e) { no && no(e); }
+          }, 120 + Math.random() * 180);
+        };
+      }
+    });
+  }
+  window.google = { script: { run: runner(null, null) } };
+})();
+
+    </script>
+    <style>
+      .demo-banner{background:#1f2937;color:#e5e7eb;font-size:13px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;text-align:center}
+      .demo-banner b{color:#fff}
+      .demo-banner a,.demo-banner button{color:#93c5fd;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+      .demo-quick{border:1px dashed #0d6efd;background:#eef4ff;border-radius:8px;padding:12px;margin-bottom:16px}
+      .demo-quick .t{font-weight:600;font-size:14px;margin-bottom:8px}
+      .demo-quick .n{font-size:12px;color:#6c757d;margin-top:8px}
+    </style>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      body { background-color: #f0f2f5; font-family: '微軟正黑體', sans-serif; padding-bottom: 60px; }
+      .schedule-grid { display: grid; grid-template-columns: 90px repeat(5, 1fr); gap: 5px; margin-top: 20px; }
+      .grid-header { background-color: #4a5568; color: white; text-align: center; padding: 8px 4px; font-weight: bold; border-radius: 5px; font-size: .9em; line-height: 1.3; }
+      .grid-header .datesub { display: block; font-size: .78em; font-weight: normal; opacity: .85; }
+      .grid-header.today { background-color: #2b6cb0; box-shadow: 0 0 0 2px #90cdf4; }
+      .grid-cell { background-color: white; border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px; text-align: center; min-height: 66px; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: .2s; }
+      .grid-cell.clickable { cursor: pointer; }
+      .grid-cell.clickable:hover { background-color: #ebf4ff; border-color: #90cdf4; }
+      .grid-cell.empty { background-color: transparent; border: 1px dashed #cbd5e0; }
+      .grid-cell.done { background-color: #f0fff4; border-color: #9ae6b4; }
+      .badge-group { background-color: #3182ce; color: white; padding: 4px 8px; border-radius: 12px; font-size: .8em; margin-bottom: 4px; }
+      .student-card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+      .sig-pad { border: 2px dashed #a0aec0; border-radius: 8px; background-color: #f7fafc; width: 100%; height: 200px; touch-action: none; }
+      .sig-preview { max-height: 100px; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; }
+      .student-checkbox-card { display: block; background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; cursor: pointer; height: 100%; }
+      .student-checkbox-card:hover { background-color: #ebf4ff; }
+      .cell-select { font-size: .8em; padding: 2px 4px; }
+      .tag-cat { font-size: .8em; font-weight: bold; color: #4a5568; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #e2e8f0; }
+      .tag-item { display: block; font-size: .86em; padding: 3px 0; cursor: pointer; line-height: 1.4; }
+      .tag-item input { margin-right: 6px; }
+      .tag-panel { background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 14px; margin-top: 8px; }
+      summary { cursor: pointer; font-weight: bold; color: #2b6cb0; }
+      .tpl-btn { font-size: .78em; }
+      .login-box { max-width: 380px; margin: 12vh auto; }
+      .other-note { border-left: 3px solid #cbd5e0; padding-left: 8px; margin-top: 8px; }
+      .week-bar { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; }
+      .vacation { color: #b7791f; }
+    </style>
+  </head>
+  <body>
+    <div class="demo-banner">
+      <span><b>示範版</b>・學生與日誌內容都是虛構的，只存在你這台裝置的瀏覽器裡（每天自動重設）</span>
+      <a href="diary.html">← 系統介紹</a>
+  <a href="../">回作品集</a>
+      <button type="button" onclick="if(confirm('要把示範資料恢復成一開始的樣子嗎？')){DIARY_DEMO_RESET();location.reload();}">重置示範資料</button>
+    </div>
+    <!-- ===== 登入 ===== -->
+    <div id="view-login" class="container">
+      <div class="card shadow-sm p-4 login-box">
+        <h4 class="text-primary mb-1">資優班教室日誌</h4>
+        <p class="text-muted small mb-4">請使用學校配發的教師帳號登入。</p>
+        <div class="demo-quick">
+          <div class="t">直接體驗：</div>
+          <button type="button" class="btn btn-primary w-100 mb-2" data-demo="demo">以「王老師」登入（數學・本週有課）</button>
+          <button type="button" class="btn btn-outline-primary w-100" data-demo="demo2">以「陳老師」登入（自然・看多位教師共用課表）</button>
+          <div class="n">也可以自己輸入：帳號 <code>demo</code>，密碼 <code>demo</code>。</div>
+        </div>
+        <label class="form-label fw-bold">帳號</label>
+        <input type="text" id="loginAccount" class="form-control mb-3" autocomplete="username">
+        <label class="form-label fw-bold">密碼</label>
+        <input type="password" id="loginPassword" class="form-control mb-3" autocomplete="current-password">
+        <div id="loginError" class="alert alert-danger py-2 d-none"></div>
+        <button class="btn btn-primary w-100" id="btnLogin">登入</button>
+      </div>
+    </div>
+
+    <div class="container mt-4 d-none" id="app">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="text-secondary">歡迎登入，<span class="text-primary fw-bold" id="teacherName">—</span> 老師</h4>
+        <span>
+          <button class="btn btn-outline-dark btn-sm" id="btnOpenSettings">⚙️ 系統設定</button>
+          <button class="btn btn-outline-secondary btn-sm" id="btnLogout">登出</button>
+        </span>
+      </div>
+
+      <!-- ===== 首頁課表 ===== -->
+      <div id="view-schedule">
+        <h2 class="text-primary mb-3">📅 您的專屬課表</h2>
+
+        <div class="week-bar d-flex flex-wrap align-items-center gap-3">
+          <button class="btn btn-outline-secondary btn-sm" id="btnPrevWeek">◀ 上一週</button>
+          <div>
+            <div class="fw-bold" id="weekLabel">—</div>
+            <small class="text-muted" id="weekRange">—</small>
+          </div>
+          <button class="btn btn-outline-secondary btn-sm" id="btnNextWeek">下一週 ▶</button>
+          <button class="btn btn-outline-primary btn-sm" id="btnThisWeek">回到本週</button>
+          <span class="ms-auto d-flex align-items-center gap-2">
+            <input type="date" id="jumpDate" class="form-control form-control-sm" style="width:170px">
+            <select id="exportMode" class="form-select form-select-sm" style="width:150px" title="報表的排列方式">
+              <option value="group">依組別彙整</option>
+              <option value="date">依日期順序</option>
+            </select>
+            <button class="btn btn-success btn-sm" id="btnExportWeek">📄 匯出本週報表</button>
+          </span>
+        </div>
+
+        <div id="weekHint" class="alert d-none mt-3"></div>
+        <div id="exportWeekArea" class="alert d-none mt-3"></div>
+        <div id="loadingMsg" class="alert alert-info mt-3">讀取資料庫中，請稍候…</div>
+        <div id="scheduleContainer" class="schedule-grid d-none"></div>
+      </div>
+
+      <!-- ===== 系統設定 ===== -->
+      <div id="view-settings" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="text-secondary">⚙️ 開學前置作業</h2>
+          <button class="btn btn-outline-primary" id="btnCloseSettings">🔙 返回首頁課表</button>
+        </div>
+
+        <ul class="nav nav-tabs mb-4">
+          <li class="nav-item"><a class="nav-link active" id="tab-group" style="cursor:pointer">1. 建立與管理學生分組</a></li>
+          <li class="nav-item"><a class="nav-link" id="tab-schedule" style="cursor:pointer">2. 排定我的課表</a></li>
+          <li class="nav-item"><a class="nav-link" id="tab-signature" style="cursor:pointer">3. 我的常用簽名</a></li>
+          <li class="nav-item"><a class="nav-link" id="tab-calendar" style="cursor:pointer">4. 學期與寒暑輔期間</a></li>
+        </ul>
+
+        <div id="setting-group-section">
+          <div class="card p-4 shadow-sm">
+            <label class="form-label fw-bold">步驟一：選擇要編輯的組別</label>
+            <div class="d-flex gap-2 mb-4">
+              <select id="settingGroupName" class="form-select" style="max-width:340px"></select>
+              <button class="btn btn-outline-primary" id="btnNewGroup">➕ 新增組別</button>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold">步驟二：勾選這一組的學生</span>
+              <span>
+                <button class="btn btn-sm btn-outline-secondary" id="btnCheckAll">全選</button>
+                <button class="btn btn-sm btn-outline-secondary" id="btnUncheckAll">全部取消</button>
+              </span>
+            </div>
+            <div id="settingStudentList" class="row g-2 mb-3"></div>
+            <div class="d-flex align-items-center gap-3">
+              <button class="btn btn-success" id="btnSaveGroup">💾 儲存這一組的名單</button>
+              <small class="text-muted">取消勾選並儲存，就會把該生移出本組。</small>
+            </div>
+          </div>
+        </div>
+
+        <div id="setting-schedule-section" class="d-none">
+          <div class="alert alert-warning">
+            💡 課表是<strong>按期間分開存放</strong>的：上學期、下學期、寒輔、暑輔各自一份，互不影響。
+            這裡只會動到您自己的課，灰字是其他老師在同一個期間已排的課。
+          </div>
+
+          <div class="card p-3 shadow-sm mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <label class="fw-bold mb-0">編輯期間</label>
+              <select id="schedPeriod" class="form-select form-select-sm" style="width:300px"></select>
+              <span class="ms-auto d-flex align-items-center gap-1">
+                <small class="text-muted">整份複製自</small>
+                <select id="copyFromPeriod" class="form-select form-select-sm" style="width:240px"></select>
+                <button class="btn btn-outline-secondary btn-sm" id="btnCopySchedule">📋 複製過來</button>
+              </span>
+            </div>
+            <div id="schedStatus" class="alert d-none"></div>
+          </div>
+
+          <div id="settingScheduleGrid" class="schedule-grid mb-4"></div>
+          <div class="text-end"><button class="btn btn-success btn-lg" id="btnSaveSchedule">💾 儲存課表設定</button></div>
+        </div>
+
+        <div id="setting-signature-section" class="d-none">
+          <div class="card p-4 shadow-sm" style="max-width:640px">
+            <div id="sigCurrentBox" class="mb-4 d-none">
+              <label class="form-label fw-bold">目前已儲存的簽名</label><br>
+              <img id="sigCurrentImg" class="sig-preview" alt="常用簽名">
+              <div class="mt-2">
+                <button class="btn btn-sm btn-outline-danger" id="btnDeleteSig">🗑️ 刪除這個簽名</button>
+              </div>
+            </div>
+
+            <label class="form-label fw-bold">在下方簽名，存起來之後每一節都能直接套用</label>
+            <canvas id="settingSigPad" class="sig-pad"></canvas>
+            <div class="d-flex gap-2 mt-2">
+              <button class="btn btn-success" id="btnSaveSig">💾 儲存為常用簽名</button>
+              <button class="btn btn-outline-secondary" id="btnClearSettingSig">清除重簽</button>
+            </div>
+            <div id="sigStatus" class="alert d-none"></div>
+            <small class="text-muted mt-3">
+              存起來的簽名性質接近「用印」。日誌總表仍會記錄每一節實際的填寫時間，
+              若某一節需要當下親簽，填寫畫面可隨時切回手寫。
+            </small>
+          </div>
+        </div>
+
+        <div id="setting-calendar-section" class="d-none">
+          <div class="alert alert-info">
+            每一列就是一個「期間」，課表與週次都是掛在期間底下的。<br>
+            <strong>正課：</strong>8/1～隔年 1/31 為上學期、2/1～7/31 為下學期，標題顯示成「115學年度 第1學期」。<br>
+            <strong>寒輔／暑輔：</strong>標題直接顯示實際日期範圍（例如「寒假輔導課（2027/01/21～2027/02/06）」），
+            學年度欄只是用來歸檔，請填它所屬的學年度。<br>
+            <strong>開始日與結束日都必填，且各期間不可重疊。</strong>
+          </div>
+
+          <div class="card p-3 shadow-sm">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+              <button class="btn btn-outline-primary btn-sm" id="btnAddSemRow">➕ 新增一列</button>
+              <span class="d-flex align-items-center gap-1">
+                <input type="number" id="semQuickYear" class="form-control form-control-sm" style="width:110px" placeholder="學年度">
+                <button class="btn btn-outline-secondary btn-sm" id="btnQuickYear">帶入上下學期</button>
+              </span>
+              <button class="btn btn-success btn-sm ms-auto" id="btnSaveSemesters">💾 儲存期間設定</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th style="width:100px">學年度</th>
+                    <th style="width:130px">期間</th>
+                    <th style="width:160px">開始日</th>
+                    <th style="width:160px">結束日</th>
+                    <th>備註</th>
+                    <th style="width:170px">狀態</th>
+                    <th style="width:52px"></th>
+                  </tr>
+                </thead>
+                <tbody id="calendarBody"></tbody>
+              </table>
+            </div>
+
+            <div id="semStatus" class="alert d-none"></div>
+            <small class="text-muted mt-2">改完一定要按「儲存期間設定」，資料才會寫回試算表。</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 日誌填寫 ===== -->
+      <div id="view-form" class="d-none">
+        <button class="btn btn-outline-secondary mb-3" id="btnGoBack">🔙 返回首頁課表</button>
+        <h2 class="text-primary mb-3">📝 填寫教室日誌</h2>
+
+        <div id="formStatus" class="alert d-none"></div>
+
+        <div class="card p-3 mb-4 shadow-sm">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label text-muted">日期</label><input type="text" id="formDate" class="form-control" readonly></div>
+            <div class="col-md-2"><label class="form-label text-muted">節次</label><input type="text" id="formPeriod" class="form-control" readonly></div>
+            <div class="col-md-6"><label class="form-label text-muted">上課組別</label><input type="text" id="formGroup" class="form-control" readonly></div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold d-flex justify-content-between align-items-center mb-1">
+                <span>課程主題</span>
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btnCopyLog">📋 帶入其他節次</button>
+              </label>
+              <input type="text" id="formTopic" class="form-control" placeholder="今日授課單元…">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">整體氛圍</label>
+              <select id="formVibe" class="form-select">
+                <option value="正向氛圍：討論熱烈">正向氛圍：討論熱烈</option>
+                <option value="正向氛圍：專注投入">正向氛圍：專注投入</option>
+                <option value="中性氛圍：狀態平穩">中性氛圍：狀態平穩</option>
+                <option value="需調整：浮躁不安">需調整：浮躁不安</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <div id="copyLogPanel" class="d-none border rounded p-2 bg-light">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <small class="fw-bold text-secondary">點一筆，帶入它的課程主題、整體氛圍與特殊事件</small>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="btnCloseCopyLog">關閉</button>
+                </div>
+                <div class="form-check mb-2">
+                  <input class="form-check-input" type="checkbox" id="copyWithStudents">
+                  <label class="form-check-label small" for="copyWithStudents">
+                    連同<strong>每位學生的出缺席、綜合表現、標籤與質性描述</strong>一起帶入（社團連堂適用；只會套用到學號對得上的學生）
+                  </label>
+                </div>
+                <div id="copyLogList"></div>
+              </div>
+            </div>
+
+            <div class="col-12"><label class="form-label fw-bold">特殊事件與教學反思</label><textarea id="formEvents" class="form-control" rows="2"></textarea></div>
+          </div>
+        </div>
+
+        <h4 class="text-secondary mb-3">🧑‍🎓 學生出缺席與輔導紀錄</h4>
+        <div id="studentsContainer"></div>
+
+        <div class="card p-3 mb-4 shadow-sm">
+          <label class="form-label fw-bold">✍️ 教師簽名</label>
+
+          <div id="sigStoredBox" class="d-none">
+            <img id="sigStoredImg" class="sig-preview" alt="常用簽名">
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <span class="text-success">將套用您的常用簽名</span>
+              <button class="btn btn-sm btn-outline-secondary" id="btnSignManual">改為本次手寫</button>
+            </div>
+          </div>
+
+          <div id="sigDrawBox">
+            <canvas id="signature-pad" class="sig-pad"></canvas>
+            <div class="mt-2 d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" id="btnClearSig">清除重簽</button>
+              <button class="btn btn-sm btn-outline-primary d-none" id="btnUseStoredSig">改用常用簽名</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100" id="submitBtn">🚀 儲存並送出日誌</button>
+        <div id="exportArea" class="alert d-none mt-3"></div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script>
+      let sysData = { schedule: [], students: [], groups: [], logIds: [], periods: [], days: [], periodNames: [], tags: { good: {}, bad: {} }, templates: [], config: {} };
+      let teacher = '';
+      let monday = null;
+      let signaturePad = null;
+      let settingPad = null;
+      let scheduleChanges = {};
+      let currentLogId = '';
+      let storedSig = { has: false, dataUrl: '' };
+      let useStored = false;
+      let semRows = [];
+      let recentLogs = [];
+      let lastSchedKey = '';
+
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('btnLogin').addEventListener('click', doLogin);
+        document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+        on('btnLogout',          doLogout);
+        on('btnGoBack',          () => { loadSystemData(); switchView('view-schedule'); });
+        on('btnOpenSettings',    openSettings);
+        on('btnCloseSettings',   () => { loadSystemData(); switchView('view-schedule'); });
+        on('btnNewGroup',        newGroup);
+        on('btnSaveGroup',       saveGrouping);
+        on('btnSaveSchedule',    saveSchedule);
+        on('btnClearSig',        () => signaturePad && signaturePad.clear());
+        on('submitBtn',          submitLog);
+        on('tab-group',          () => switchSettingTab('group'));
+        on('tab-schedule',       () => switchSettingTab('schedule'));
+        on('tab-signature',      () => switchSettingTab('signature'));
+        on('tab-calendar',       () => switchSettingTab('calendar'));
+        on('btnCheckAll',        () => setAllChecks(true));
+        on('btnUncheckAll',      () => setAllChecks(false));
+        on('btnPrevWeek',        () => shiftWeek(-7));
+        on('btnNextWeek',        () => shiftWeek(7));
+        on('btnThisWeek',        () => { monday = mondayOf(new Date()); renderSchedule(); });
+        on('btnExportWeek',      exportWeek);
+        on('btnSaveSig',         saveSignature);
+        on('btnClearSettingSig', () => settingPad && settingPad.clear());
+        on('btnDeleteSig',       deleteSignature);
+        on('btnSignManual',      () => setSignatureMode(false));
+        on('btnUseStoredSig',    () => setSignatureMode(true));
+        on('btnAddSemRow',       addSemesterRow);
+        on('btnQuickYear',       quickFillYear);
+        on('btnSaveSemesters',   savePeriodsToSheet);
+        on('btnCopySchedule',    copyScheduleFrom);
+        on('btnCopyLog',         toggleCopyLog);
+        on('btnCloseCopyLog',    () => document.getElementById('copyLogPanel').classList.add('d-none'));
+
+        document.getElementById('schedPeriod').addEventListener('change', function () {
+          if (Object.keys(scheduleChanges).length &&
+              !confirm('切換期間會放棄尚未儲存的課表修改，確定要切換嗎？')) {
+            renderPeriodSelects(lastSchedKey);
+            return;
+          }
+          renderScheduleEditor();
+        });
+
+        document.getElementById('jumpDate').addEventListener('change', e => {
+          const d = parseDate(e.target.value);
+          if (d) { monday = mondayOf(d); renderSchedule(); }
+        });
+        document.getElementById('settingGroupName').addEventListener('change', autoCheckStudents);
+      });
+
+      function on(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+      function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+      function groupsOf(str) { return String(str || '').split(/[,，、]/).map(s => s.trim()).filter(Boolean); }
+      function inGroup(st, g) { return groupsOf(st[3]).indexOf(g) >= 0; }
+
+      function notice(id, state, html) {
+        const el = document.getElementById(id);
+        el.className = 'alert mt-3 ' +
+          (state === 'ok' ? 'alert-success' : state === 'error' ? 'alert-danger' :
+           state === 'warn' ? 'alert-warning' : 'alert-info');
+        el.innerHTML = html;
+      }
+      function hideNotice(id) {
+        const el = document.getElementById(id);
+        el.className = 'alert d-none mt-3';
+        el.innerHTML = '';
+      }
+
+      /* ---------- 日期與學期 ---------- */
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function parseDate(str) {
+        const m = String(str || '').match(/(\d{4})\D{1,3}(\d{1,2})\D{1,3}(\d{1,2})/);
+        return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+      }
+      function fmt(d) { return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()); }
+      function fmtShort(d) { return pad(d.getMonth() + 1) + '/' + pad(d.getDate()); }
+      function fmtInput(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+      function mondayOf(d) {
+        const x = new Date(d.getTime());
+        x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+        x.setHours(0, 0, 0, 0);
+        return x;
+      }
+      function addDays(d, n) { const x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+      function sameDay(a, b) { return a && b && a.toDateString() === b.toDateString(); }
+
+      function rocYearOf(d) { return d.getFullYear() - 1911 - (d.getMonth() + 1 >= 8 ? 0 : 1); }
+
+           function termOf(d) {
+        const m = d.getMonth() + 1;
+        return (m >= 8 || m === 1) ? '上' : '下';
+      }
+
+      const TERM_NAME  = { '上': '第1學期', '下': '第2學期', '寒輔': '寒假輔導課', '暑輔': '暑假輔導課' };
+      const TERM_CLASS = { '上': true, '下': true, '寒輔': false, '暑輔': false };
+
+      function termOf(d) {
+        const m = d.getMonth() + 1;
+        return (m >= 8 || m === 1) ? '上' : '下';
+      }
+
+      function periodLabelOf(s) {
+        const start = parseDate(s.start), end = parseDate(s.end);
+        return TERM_CLASS[s.term]
+          ? s.year + '學年度 ' + TERM_NAME[s.term]
+          : TERM_NAME[s.term] + '（' + (start ? fmt(start) : '?') + '～' + (end ? fmt(end) : '?') + '）';
+      }
+
+      // 傳回 { key, label, week, inSession }
+      function periodOf(d) {
+        const list = sysData.periods || [];
+        for (let i = 0; i < list.length; i++) {
+          const s = list[i];
+          const start = parseDate(s.start), end = parseDate(s.end);
+          if (!start || !end) continue;
+          if (d >= start && d <= end) {
+            const w = Math.round((mondayOf(d) - mondayOf(start)) / 86400000 / 7) + 1;
+            return { key: s.key, label: s.label || periodLabelOf(s), week: '第 ' + w + ' 週', inSession: true };
+          }
+        }
+        const year = rocYearOf(d), term = termOf(d);
+        const label = year + '學年度 ' + TERM_NAME[term];
+        const own = list.filter(s => String(s.year) === String(year) && s.term === term)[0];
+        if (own && parseDate(own.start)) {
+          return { key: '', label: label, inSession: false,
+                   week: d < parseDate(own.start) ? '開學前' : (term === '上' ? '寒假' : '暑假') };
+        }
+        const m = d.getMonth() + 1;
+        return { key: '', label: label, inSession: false,
+                 week: (m === 1 || m === 2) ? '寒假' : (m >= 6 && m <= 8) ? '暑假' : '非上課期間' };
+      }
+
+      // 開學那一週的星期一可能還在開學日之前，所以整週掃過一遍
+      function periodOfWeek(mon) {
+        for (let i = 0; i < 5; i++) {
+          const s = periodOf(addDays(mon, i));
+          if (s.inSession) return s;
+        }
+        return periodOf(mon);
+      }
+
+      function makeLogId(date, period, group) {
+        return fmt(date).replace(/\//g, '') + '-' + period + '-' + group;
+      }
+
+      /* ---------- 登入 ---------- */
+      function doLogin() {
+        const errBox = document.getElementById('loginError');
+        const btn = document.getElementById('btnLogin');
+        errBox.classList.add('d-none');
+        btn.disabled = true; btn.innerText = '驗證中…';
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false; btn.innerText = '登入';
+            if (!res.success) { errBox.innerText = res.message; errBox.classList.remove('d-none'); return; }
+            teacher = res.name;
+            document.getElementById('teacherName').innerText = teacher;
+            document.getElementById('view-login').classList.add('d-none');
+            document.getElementById('app').classList.remove('d-none');
+            monday = mondayOf(new Date());
+            switchView('view-schedule');
+            loadSystemData();
+            loadSignature();
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false; btn.innerText = '登入';
+            errBox.innerText = '連線失敗：' + err.message; errBox.classList.remove('d-none');
+          })
+          .login(document.getElementById('loginAccount').value, document.getElementById('loginPassword').value);
+      }
+
+      function doLogout() {
+        teacher = '';
+        storedSig = { has: false, dataUrl: '' };
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('app').classList.add('d-none');
+        document.getElementById('view-login').classList.remove('d-none');
+      }
+
+      /* ---------- 常用簽名 ---------- */
+      function loadSignature(after) {
+        google.script.run
+          .withSuccessHandler(res => {
+            storedSig = { has: !!(res && res.hasSignature), dataUrl: (res && res.dataUrl) || '' };
+            renderSignatureSetting();
+            if (after) after();
+          })
+          .withFailureHandler(() => {})
+          .getTeacherSignature(teacher);
+      }
+
+      function renderSignatureSetting() {
+        const box = document.getElementById('sigCurrentBox');
+        if (storedSig.has) {
+          document.getElementById('sigCurrentImg').src = storedSig.dataUrl;
+          box.classList.remove('d-none');
+        } else {
+          box.classList.add('d-none');
+        }
+      }
+
+      function initSettingPad() {
+        const canvas = document.getElementById('settingSigPad');
+        if (!canvas.offsetWidth) return;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width  = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        canvas.getContext('2d').scale(ratio, ratio);
+        if (!settingPad) settingPad = new SignaturePad(canvas);
+        settingPad.clear();
+      }
+
+      function saveSignature() {
+        if (!settingPad || settingPad.isEmpty()) { notice('sigStatus', 'error', '請先在畫布上簽名。'); return; }
+        const btn = document.getElementById('btnSaveSig');
+        btn.disabled = true; btn.innerText = '儲存中…';
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false; btn.innerText = '💾 儲存為常用簽名';
+            if (!res.success) { notice('sigStatus', 'error', esc(res.message)); return; }
+            notice('sigStatus', 'ok', '常用簽名已儲存，之後填寫日誌會自動套用。');
+            settingPad.clear();
+            loadSignature();
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false; btn.innerText = '💾 儲存為常用簽名';
+            notice('sigStatus', 'error', '儲存失敗：' + err.message);
+          })
+          .saveTeacherSignature(teacher, settingPad.toDataURL());
+      }
+
+      function deleteSignature() {
+        if (!confirm('確定要刪除已儲存的常用簽名嗎？之後每一節都要重新手寫。')) return;
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res.success) { notice('sigStatus', 'error', esc(res.message)); return; }
+            notice('sigStatus', 'ok', '已刪除常用簽名。');
+            loadSignature();
+          })
+          .withFailureHandler(err => notice('sigStatus', 'error', '刪除失敗：' + err.message))
+          .clearTeacherSignature(teacher);
+      }
+
+      function setSignatureMode(stored) {
+        useStored = stored && storedSig.has;
+        const storedBox = document.getElementById('sigStoredBox');
+        const drawBox   = document.getElementById('sigDrawBox');
+        const btnBack   = document.getElementById('btnUseStoredSig');
+
+        if (useStored) {
+          document.getElementById('sigStoredImg').src = storedSig.dataUrl;
+          storedBox.classList.remove('d-none');
+          drawBox.classList.add('d-none');
+        } else {
+          storedBox.classList.add('d-none');
+          drawBox.classList.remove('d-none');
+          if (storedSig.has) btnBack.classList.remove('d-none');
+          else btnBack.classList.add('d-none');
+          setTimeout(initSignaturePad, 60);
+        }
+      }
+
+      function initSignaturePad() {
+        const canvas = document.getElementById('signature-pad');
+        if (!canvas.offsetWidth) return;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width  = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        canvas.getContext('2d').scale(ratio, ratio);
+        if (!signaturePad) signaturePad = new SignaturePad(canvas);
+        signaturePad.clear();
+      }
+
+      /* ---------- 資料 ---------- */
+      function loadSystemData(after) {
+        document.getElementById('loadingMsg').classList.remove('d-none');
+        document.getElementById('scheduleContainer').classList.add('d-none');
+        google.script.run
+          .withSuccessHandler(d => {
+            if (d.error) { alert('後端傳回錯誤：' + d.error); return; }
+            sysData = d;
+            renderSchedule();
+            if (after) after();
+          })
+          .withFailureHandler(err => alert('連線後端失敗：' + err.message))
+          .getSystemData();
+      }
+
+      function switchView(id) {
+        ['view-schedule', 'view-settings', 'view-form'].forEach(v => document.getElementById(v).classList.add('d-none'));
+        document.getElementById(id).classList.remove('d-none');
+        window.scrollTo(0, 0);
+      }
+
+      function shiftWeek(n) { monday = addDays(monday, n); renderSchedule(); }
+
+      /* ---------- 首頁課表 ---------- */
+      function renderSchedule() {
+        const friday = addDays(monday, 4);
+        const per = periodOfWeek(monday);
+
+        document.getElementById('weekLabel').innerHTML =
+          esc(per.label) + '　' +
+          (per.inSession ? esc(per.week) : '<span class="vacation">' + esc(per.week) + '</span>');
+        document.getElementById('weekRange').innerText = fmt(monday) + ' ～ ' + fmt(friday);
+        document.getElementById('jumpDate').value = fmtInput(monday);
+        hideNotice('exportWeekArea');
+
+        const hint = document.getElementById('weekHint');
+        if (per.inSession) {
+          hint.className = 'alert d-none mt-3';
+          hint.innerHTML = '';
+        } else {
+          hint.className = 'alert alert-warning mt-3';
+          hint.innerHTML = '這一週不在任何已設定的期間內，所以沒有課表。' +
+            '如果這週要上寒暑輔，請到 ⚙️ 系統設定 →「4. 學期與寒暑輔期間」新增一段期間，再到「2. 排定我的課表」排課。';
+        }
+
+        const container = document.getElementById('scheduleContainer');
+        container.innerHTML = '';
+        container.appendChild(headerCell('節次'));
+
+        const today = new Date();
+        sysData.days.forEach((d, i) => {
+          const date = addDays(monday, i);
+          const el = headerCell(d);
+          el.innerHTML = d + '<span class="datesub">' + fmtShort(date) + '</span>';
+          if (sameDay(date, today)) el.classList.add('today');
+          container.appendChild(el);
+        });
+
+        const filled = sysData.logIds || [];
+
+        sysData.periodNames.forEach(p => {
+          container.appendChild(headerCell(p, true));
+          sysData.days.forEach((d, i) => {
+            const date = addDays(monday, i);
+            const mine = mySlot(d, p, per.key);
+            const cell = document.createElement('div');
+            if (mine) {
+              const done = filled.indexOf(makeLogId(date, p, mine[2])) >= 0;
+              cell.className = 'grid-cell clickable shadow-sm' + (done ? ' done' : '');
+              cell.innerHTML = '<span class="badge-group">' + esc(mine[2]) + '</span>' +
+                (done ? '<small class="text-success">✅ 已填寫</small>'
+                      : '<small class="text-muted">✏️ ' + fmtShort(date) + ' 填寫</small>');
+              cell.onclick = () => openForm(p, mine[2], date);
+            } else {
+              cell.className = 'grid-cell empty';
+            }
+            container.appendChild(cell);
+          });
+        });
+
+        document.getElementById('loadingMsg').classList.add('d-none');
+        container.classList.remove('d-none');
+      }
+
+      function mySlot(day, period, key) {
+        if (!key) return null;
+        return sysData.schedule.filter(r =>
+          r[0] === day && r[1] === period &&
+          String(r[3]).trim() === teacher && String(r[4]).trim() === key)[0] || null;
+      }
+      function othersAt(day, period, key) {
+        if (!key) return [];
+        return sysData.schedule.filter(r =>
+          r[0] === day && r[1] === period && String(r[4]).trim() === key &&
+          String(r[3]).trim() && String(r[3]).trim() !== teacher);
+      }
+      function headerCell(text, secondary) {
+        const el = document.createElement('div');
+        el.className = 'grid-header' + (secondary ? ' bg-secondary' : '');
+        el.innerText = text;
+        return el;
+      }
+
+      /* ---------- 匯出本週 ---------- */
+      function exportWeek() {
+        notice('exportWeekArea', 'info', '報表產生中，約需 10～20 秒…（' +
+          (document.getElementById('exportMode').value === 'group' ? '依組別彙整' : '依日期順序') + '）');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.success) {
+              notice('exportWeekArea', 'ok',
+                '已產生本週報表（' + res.count + ' 節、' + res.students + ' 筆學生紀錄）：' +
+                '<a href="' + res.url + '" target="_blank">Google 文件</a>　|　' +
+                '<a href="' + res.pdfUrl + '" target="_blank">PDF 列印檔</a>');
+            } else {
+              notice('exportWeekArea', 'error', '匯出失敗：' + esc(res.message));
+            }
+          })
+          .withFailureHandler(err => notice('exportWeekArea', 'error', '匯出失敗：' + err.message))
+          .exportWeekToDoc(fmtInput(monday), teacher, document.getElementById('exportMode').value);
+      }
+
+      /* ---------- 設定 ---------- */
+      function openSettings() {
+        switchView('view-settings');
+        switchSettingTab('group');
+        renderGroupSelect();
+        renderSettingStudentList();
+        renderPeriodSelects();
+        renderScheduleEditor();
+        renderSignatureSetting();
+        renderCalendar();
+      }
+
+      /* ---------- 排課 ---------- */
+      // 預設要編輯哪一個期間：本週所屬 → 最近即將開始的 → 清單最後一個
+      function defaultPeriodKey() {
+        const list = sysData.periods || [];
+        if (!list.length) return '';
+        const cur = periodOfWeek(monday || mondayOf(new Date()));
+        if (cur.key) return cur.key;
+        const now = new Date();
+        const future = list.filter(p => parseDate(p.start) && parseDate(p.start) > now)
+                           .sort((a, b) => parseDate(a.start) - parseDate(b.start));
+        return future.length ? future[0].key : list[list.length - 1].key;
+      }
+
+      function renderPeriodSelects(keepKey) {
+        const list = sysData.periods || [];
+        const sel = document.getElementById('schedPeriod');
+        const cp  = document.getElementById('copyFromPeriod');
+        const cur = keepKey || sel.value || defaultPeriodKey();
+
+        sel.innerHTML = '<option value="">— 請選擇期間 —</option>';
+        cp.innerHTML  = '<option value="">— 來源期間 —</option>';
+        list.forEach(p => {
+          const o = document.createElement('option');
+          o.value = p.key; o.innerText = p.label;
+          if (p.key === cur) o.selected = true;
+          sel.appendChild(o);
+
+          const o2 = document.createElement('option');
+          o2.value = p.key; o2.innerText = p.label;
+          cp.appendChild(o2);
+        });
+        lastSchedKey = sel.value;
+      }
+
+      function renderScheduleEditor() {
+        scheduleChanges = {};
+        const grid = document.getElementById('settingScheduleGrid');
+        grid.innerHTML = '';
+
+        const key = document.getElementById('schedPeriod').value;
+        lastSchedKey = key;
+
+        if (!key) {
+          notice('schedStatus', 'warn', (sysData.periods || []).length
+            ? '請先在上方的「編輯期間」下拉選擇要排哪一個期間的課表。'
+            : '目前還沒有任何期間，課表無法排。請先到「4. 學期與寒暑輔期間」新增學期並按「儲存期間設定」。');
+          return;
+        }
+
+        const days  = sysData.days || [];
+        const slots = sysData.periodNames || [];
+        if (!days.length || !slots.length) {
+          notice('schedStatus', 'error',
+            '後端沒有回傳星期或節次清單（days=' + days.length + '、periodNames=' + slots.length + '）。' +
+            '這通常代表 Code.gs 還是舊版：請在 Apps Script 重新「部署 → 管理部署作業 → 編輯 → 版本選新版本」，再重新整理網頁。');
+          return;
+        }
+        if (!(sysData.groups || []).length) {
+          notice('schedStatus', 'warn', '目前沒有任何組別，格子裡只會有「—」。請先到「1. 建立與管理學生分組」建立組別。');
+        } else {
+          hideNotice('schedStatus');
+        }
+
+        try {
+
+        grid.appendChild(headerCell('節次'));
+        days.forEach(d => grid.appendChild(headerCell(d)));
+
+        slots.forEach(p => {
+          grid.appendChild(headerCell(p, true));
+          days.forEach(d => {
+            const mine = mySlot(d, p, key);
+            const current = mine ? mine[2] : '';
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+
+            const sel = document.createElement('select');
+            sel.className = 'form-select form-select-sm cell-select';
+            sel.innerHTML = '<option value="">—</option>';
+            sysData.groups.forEach(g => {
+              const o = document.createElement('option');
+              o.value = g; o.innerText = g;
+              if (g === current) o.selected = true;
+              sel.appendChild(o);
+            });
+            sel.onchange = () => {
+              scheduleChanges[d + '|' + p] = { day: d, period: p, groupName: sel.value };
+              cell.style.backgroundColor = '#fefcbf';
+            };
+            cell.appendChild(sel);
+
+            const others = othersAt(d, p, key);
+            if (others.length) {
+              const note = document.createElement('small');
+              note.className = 'text-muted mt-1';
+              note.style.fontSize = '.7em';
+              note.innerText = others.map(r => r[3] + '：' + r[2]).join('；');
+              cell.appendChild(note);
+            }
+            grid.appendChild(cell);
+          });
+        });
+
+        } catch (e) {
+          notice('schedStatus', 'error', '課表格子產生失敗：' + e.message);
+        }
+      }
+
+      function saveSchedule() {
+        const key = document.getElementById('schedPeriod').value;
+        if (!key) { alert('請先選擇要編輯的期間。'); return; }
+        const updates = Object.keys(scheduleChanges).map(k => scheduleChanges[k]);
+        if (!updates.length) { alert('您尚未修改任何課表。'); return; }
+
+        const clash = updates.filter(u => u.groupName &&
+          othersAt(u.day, u.period, key).some(r => r[2] === u.groupName));
+        if (clash.length && !confirm('偵測到有其他老師在同一節也帶同一組，確定要排嗎？')) return;
+
+        const btn = document.getElementById('btnSaveSchedule');
+        btn.disabled = true; btn.innerText = '儲存中…';
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false; btn.innerText = '💾 儲存課表設定';
+            if (!res.success) { alert('發生錯誤：' + res.message); return; }
+            notice('schedStatus', 'ok', '課表已更新。');
+            loadSystemData(() => { renderPeriodSelects(key); renderScheduleEditor(); });
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false; btn.innerText = '💾 儲存課表設定';
+            alert('儲存失敗：' + err.message);
+          })
+          .saveScheduleSetting(updates, teacher, key);
+      }
+
+      function copyScheduleFrom() {
+        const to   = document.getElementById('schedPeriod').value;
+        const from = document.getElementById('copyFromPeriod').value;
+        if (!to)   { notice('schedStatus', 'error', '請先選擇要編輯的期間。'); return; }
+        if (!from) { notice('schedStatus', 'error', '請選擇來源期間。'); return; }
+        if (from === to) { notice('schedStatus', 'error', '來源與目標是同一個期間。'); return; }
+        if (!confirm('會用來源期間的課，覆蓋掉您在目前這個期間的所有課，確定嗎？')) return;
+
+        notice('schedStatus', 'info', '複製中…');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res.success) { notice('schedStatus', 'error', esc(res.message)); return; }
+            loadSystemData(() => {
+              renderPeriodSelects(to);
+              renderScheduleEditor();
+              notice('schedStatus', 'ok', '已複製 ' + res.count + ' 節課過來，請確認後視需要調整。');
+            });
+          })
+          .withFailureHandler(err => notice('schedStatus', 'error', '複製失敗：' + err.message))
+          .copySchedule(from, to, teacher);
+      }
+
+      function switchSettingTab(name) {
+        ['group', 'schedule', 'signature', 'calendar'].forEach(t => {
+          document.getElementById('tab-' + t).classList.remove('active');
+          document.getElementById('setting-' + t + '-section').classList.add('d-none');
+        });
+        document.getElementById('tab-' + name).classList.add('active');
+        document.getElementById('setting-' + name + '-section').classList.remove('d-none');
+        if (name === 'signature') setTimeout(initSettingPad, 80);
+        if (name === 'calendar' && !semRows.length) renderCalendar();
+        if (name === 'schedule' && !document.getElementById('settingScheduleGrid').children.length) {
+          renderPeriodSelects(lastSchedKey);
+          renderScheduleEditor();
+        }
+      }
+
+      /* ---------- 學期與寒暑輔期間 ---------- */
+      function renderCalendar() {
+        semRows = (sysData.periods || []).map(s => ({
+          year: String(s.year || ''), term: s.term || '上',
+          start: s.start || '', end: s.end || '', note: s.note || ''
+        }));
+        document.getElementById('semQuickYear').value = rocYearOf(new Date());
+        hideNotice('semStatus');
+        drawCalendarRows();
+      }
+
+      function defaultRowsFor(roc) {
+        const y = Number(roc) + 1911;
+        const mondayNear = d => {
+          const x = new Date(d.getTime());
+          const w = (x.getDay() + 6) % 7;
+          if (w) x.setDate(x.getDate() + (7 - w));
+          return x;
+        };
+        return [
+          { year: String(roc), term: '上', start: fmtInput(mondayNear(new Date(y, 7, 28))),
+            end: fmtInput(new Date(y + 1, 0, 20)), note: '預設值，請依學校行事曆修改' },
+          { year: String(roc), term: '下', start: fmtInput(mondayNear(new Date(y + 1, 1, 8))),
+            end: fmtInput(new Date(y + 1, 5, 30)), note: '預設值，請依學校行事曆修改' }
+        ];
+      }
+
+      function semRowHint(s) {
+        const start = parseDate(s.start), end = parseDate(s.end);
+        if (!start) return '<span class="text-danger">請填開始日</span>';
+        if (!end)   return '<span class="text-danger">請填結束日</span>';
+        if (end < start) return '<span class="text-danger">結束日早於開始日</span>';
+
+        if (TERM_CLASS[s.term]) {
+          const year = parseInt(String(s.year).trim(), 10);
+          if (!year) return '<span class="text-danger">請填學年度</span>';
+          const y = rocYearOf(start), t = termOf(start);
+          if (y !== year || t !== s.term)
+            return '<span class="text-danger">開學日屬 ' + y + '學年度' + TERM_NAME[t] + '</span>';
+        }
+
+        const now = new Date();
+        if (now >= start && now <= end) {
+          const w = Math.round((mondayOf(now) - mondayOf(start)) / 86400000 / 7) + 1;
+          return '<span class="text-success fw-bold">✅ 目前第 ' + w + ' 週</span>';
+        }
+        const total = Math.round((mondayOf(end) - mondayOf(start)) / 86400000 / 7) + 1;
+        return '<span class="text-muted">共 ' + total + ' 週</span>';
+      }
+
+      function drawCalendarRows() {
+        const body = document.getElementById('calendarBody');
+        body.innerHTML = '';
+
+        if (!semRows.length) {
+          body.innerHTML = '<tr><td colspan="7" class="text-muted">' +
+            '尚未設定，請按「➕ 新增一列」，或輸入學年度後按「帶入上下學期」。</td></tr>';
+          return;
+        }
+
+        const now = new Date();
+        semRows.forEach((s, i) => {
+          const start = parseDate(s.start), end = parseDate(s.end);
+          const cur = start && end && now >= start && now <= end;
+          const opt = t => '<option value="' + t + '"' + (s.term === t ? ' selected' : '') + '>' +
+                           (t === '上' ? '上學期' : t === '下' ? '下學期' : t === '寒輔' ? '寒假輔導' : '暑假輔導') +
+                           '</option>';
+          const tr = document.createElement('tr');
+          if (cur) tr.className = 'table-success';
+          tr.innerHTML =
+            '<td>' + (TERM_CLASS[s.term]
+              ? '<input type="number" class="form-control form-control-sm sem-year" data-i="' + i +
+                '" value="' + esc(s.year) + '" placeholder="115">'
+              : '<input type="text" class="form-control form-control-sm bg-light" tabindex="-1" readonly' +
+                ' title="寒暑輔的學年度由開始日自動判定" value="' + esc(s.year || '—') + '">') + '</td>' +
+            '<td><select class="form-select form-select-sm sem-term" data-i="' + i + '">' +
+              opt('上') + opt('下') + opt('寒輔') + opt('暑輔') + '</select></td>' +
+            '<td><input type="date" class="form-control form-control-sm sem-start" data-i="' + i +
+              '" value="' + esc(s.start) + '"></td>' +
+            '<td><input type="date" class="form-control form-control-sm sem-end" data-i="' + i +
+              '" value="' + esc(s.end) + '"></td>' +
+            '<td><input type="text" class="form-control form-control-sm sem-note" data-i="' + i +
+              '" value="' + esc(s.note) + '" placeholder="例如：8/28 開學典禮"></td>' +
+            '<td class="small">' + semRowHint(s) + '</td>' +
+            '<td class="text-end"><button class="btn btn-sm btn-outline-danger sem-del" data-i="' + i +
+              '" title="刪除這一列">🗑️</button></td>';
+          body.appendChild(tr);
+        });
+
+        body.querySelectorAll('input, select').forEach(el => {
+          el.addEventListener('change', () => {
+            const i = Number(el.getAttribute('data-i'));
+            if (!semRows[i]) return;
+            if (el.classList.contains('sem-year'))       semRows[i].year  = el.value.trim();
+            else if (el.classList.contains('sem-term'))  semRows[i].term  = el.value;
+            else if (el.classList.contains('sem-start')) semRows[i].start = el.value;
+            else if (el.classList.contains('sem-end'))   semRows[i].end   = el.value;
+            else if (el.classList.contains('sem-note'))  semRows[i].note  = el.value;
+
+            const st = parseDate(semRows[i].start);
+            if (!TERM_CLASS[semRows[i].term]) semRows[i].year = st ? String(rocYearOf(st)) : '';
+            drawCalendarRows();
+          });
+        });
+
+        body.querySelectorAll('.sem-del').forEach(btn => {
+          btn.addEventListener('click', () => {
+            semRows.splice(Number(btn.getAttribute('data-i')), 1);
+            drawCalendarRows();
+          });
+        });
+      }
+
+      function addSemesterRow() {
+        const now = new Date();
+        semRows.push({ year: String(rocYearOf(now)), term: termOf(now), start: '', end: '', note: '' });
+        hideNotice('semStatus');
+        drawCalendarRows();
+      }
+
+      function quickFillYear() {
+        const v = parseInt(document.getElementById('semQuickYear').value, 10);
+        if (!v || v < 100 || v > 200) { notice('semStatus', 'error', '請輸入民國學年度，例如 115。'); return; }
+        const add = defaultRowsFor(v).filter(r =>
+          !semRows.some(s => String(s.year).trim() === String(r.year) && s.term === r.term));
+        if (!add.length) { notice('semStatus', 'warn', v + ' 學年度的上下學期都已經在表格裡了。'); return; }
+        semRows = semRows.concat(add);
+        drawCalendarRows();
+        notice('semStatus', 'info', '已帶入預設日期，請改成學校行事曆的實際日期，再按「儲存期間設定」。');
+      }
+
+      function savePeriodsToSheet() {
+        const btn = document.getElementById('btnSaveSemesters');
+        btn.disabled = true; btn.innerText = '儲存中…';
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false; btn.innerText = '💾 儲存期間設定';
+            if (!res.success) { notice('semStatus', 'error', esc(res.message)); return; }
+            sysData.periods = res.periods || [];
+            notice('semStatus', 'ok', '已儲存 ' + res.count + ' 個期間，課表標題與期間下拉已同步更新。');
+            renderCalendar();
+            renderPeriodSelects();
+            renderScheduleEditor();
+            renderSchedule();
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false; btn.innerText = '💾 儲存期間設定';
+            notice('semStatus', 'error', '儲存失敗：' + err.message);
+          })
+          .savePeriods(semRows);
+      }
+
+      function renderGroupSelect(selected) {
+        const sel = document.getElementById('settingGroupName');
+        sel.innerHTML = '<option value="">— 請選擇組別 —</option>';
+        sysData.groups.forEach(g => {
+          const o = document.createElement('option');
+          o.value = g; o.innerText = g;
+          if (g === selected) o.selected = true;
+          sel.appendChild(o);
+        });
+        autoCheckStudents();
+      }
+
+      function newGroup() {
+        const name = prompt('請輸入新的組別名稱');
+        if (name === null) return;
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res.success) { alert(res.message); return; }
+            loadSystemData(() => { renderGroupSelect(name.trim()); renderScheduleEditor(); });
+          })
+          .withFailureHandler(err => alert('新增失敗：' + err.message))
+          .createGroup(name);
+      }
+
+      function renderSettingStudentList() {
+        const list = document.getElementById('settingStudentList');
+        list.innerHTML = '';
+        if (!sysData.students.length) {
+          list.innerHTML = '<div class="col-12"><div class="alert alert-danger mb-0">學生名單沒有資料。</div></div>';
+          return;
+        }
+        sysData.students.forEach(st => {
+          const belong = st[3] ? '目前所屬：' + st[3] : '尚未分組';
+          const col = document.createElement('div');
+          col.className = 'col-md-4';
+          col.innerHTML =
+            '<label class="student-checkbox-card">' +
+              '<input type="checkbox" class="st-setting-cb" value="' + esc(st[0]) + '"> ' +
+              '<span class="fw-bold">' + esc(st[0]) + ' ' + esc(st[1]) + '</span>' +
+              '<br><small class="text-muted">' + esc(belong) + '</small>' +
+            '</label>';
+          list.appendChild(col);
+        });
+      }
+
+      function autoCheckStudents() {
+        const group = document.getElementById('settingGroupName').value;
+        document.querySelectorAll('.st-setting-cb').forEach(cb => {
+          const st = sysData.students.filter(s => String(s[0]) === cb.value)[0];
+          cb.checked = !!(group && st && inGroup(st, group));
+        });
+      }
+      function setAllChecks(state) {
+        document.querySelectorAll('.st-setting-cb').forEach(cb => { cb.checked = state; });
+      }
+
+      function saveGrouping() {
+        const group = document.getElementById('settingGroupName').value;
+        if (!group) { alert('請先選擇組別。'); return; }
+        const ids = Array.prototype.slice.call(document.querySelectorAll('.st-setting-cb:checked')).map(cb => cb.value);
+        const btn = document.getElementById('btnSaveGroup');
+        btn.disabled = true; btn.innerText = '儲存中…';
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false; btn.innerText = '💾 儲存這一組的名單';
+            if (!res.success) { alert('發生錯誤：' + res.message); return; }
+            alert('已將 ' + res.count + ' 位學生設定為「' + group + '」。');
+            loadSystemData(() => { renderSettingStudentList(); renderGroupSelect(group); renderScheduleEditor(); });
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false; btn.innerText = '💾 儲存這一組的名單';
+            alert('儲存失敗：' + err.message);
+          })
+          .saveStudentGrouping(group, ids);
+      }
+
+
+      /* ---------- 標籤與模板 ---------- */
+      function buildTagPanel(kind) {
+        const cats = sysData.tags[kind] || {};
+        const cls = kind === 'good' ? 'st-good' : 'st-bad';
+        let html = '';
+        Object.keys(cats).forEach(cat => {
+          html += '<div class="tag-cat">' + esc(cat) + '</div>';
+          cats[cat].forEach(o => {
+            html += '<label class="tag-item"><input type="checkbox" class="' + cls + '" value="' + esc(o.k) + '">' +
+                    '<span class="fw-bold">' + esc(o.k) + '</span>' +
+                    '<span class="text-muted"> ｜ ' + esc(o.t) + '</span></label>';
+          });
+        });
+        html += '<div class="other-note"><input type="text" class="form-control form-control-sm ' + cls +
+                '-other" placeholder="其他（自行輸入，多筆請用頓號分隔）"></div>';
+        return html;
+      }
+
+      function buildTemplateButtons() {
+        return sysData.templates.map((t, i) =>
+          '<button type="button" class="btn btn-sm btn-outline-secondary tpl-btn me-1 mb-1 tpl" data-i="' + i + '">' +
+          esc(t.label) + '</button>').join('');
+      }
+
+      /* ---------- 日誌表單 ---------- */
+      function openForm(period, group, date) {
+        currentLogId = makeLogId(date, period, group);
+
+        document.getElementById('formDate').value = fmt(date) + '（' + sysData.days[(date.getDay() + 6) % 7] + '）';
+        document.getElementById('formDate').setAttribute('data-raw', fmt(date));
+        document.getElementById('formPeriod').value = period;
+        document.getElementById('formGroup').value = group;
+        document.getElementById('formTopic').value = '';
+        document.getElementById('formEvents').value = '';
+        document.getElementById('formVibe').selectedIndex = 0;
+        hideNotice('exportArea');
+        hideNotice('formStatus');
+        document.getElementById('copyLogPanel').classList.add('d-none');
+
+        const targets = sysData.students.filter(s => inGroup(s, group));
+        const box = document.getElementById('studentsContainer');
+        box.innerHTML = targets.length ? '' :
+          '<div class="alert alert-warning">「' + esc(group) + '」還沒有學生，請到系統設定綁定名單。</div>';
+
+        targets.forEach(st => {
+          const card = document.createElement('div');
+          card.className = 'student-card student-record';
+          card.setAttribute('data-id', st[0]);
+          card.setAttribute('data-name', st[1]);
+          card.innerHTML =
+            '<div class="row align-items-center mb-2 g-2">' +
+              '<div class="col-auto"><strong>' + esc(st[0]) + ' ' + esc(st[1]) + '</strong></div>' +
+              '<div class="col-auto"><select class="form-select form-select-sm st-attendance">' +
+                '<option value="出席">出席</option><option value="遲到">遲到</option>' +
+                '<option value="事假">事假</option><option value="病假">病假</option><option value="公假">公假</option>' +
+              '</select></div>' +
+              '<div class="col-auto"><select class="form-select form-select-sm st-score">' +
+                '<option value="">- 綜合表現 -</option><option value="5">5 - 表現優異</option>' +
+                '<option value="4">4 - 表現良好</option><option value="3">3 - 符合期待</option>' +
+                '<option value="2">2 - 略顯消極</option><option value="1">1 - 需特別關注</option>' +
+              '</select></div>' +
+              '<div class="col text-end"><small class="text-muted tag-count">未選標籤</small></div>' +
+            '</div>' +
+            '<div class="row g-3">' +
+              '<div class="col-md-6"><details><summary>🌟 優勢表現標籤</summary>' +
+                '<div class="tag-panel">' + buildTagPanel('good') + '</div></details></div>' +
+              '<div class="col-md-6"><details><summary>⚠️ 待協助 / 注意標籤</summary>' +
+                '<div class="tag-panel">' + buildTagPanel('bad') + '</div></details></div>' +
+              '<div class="col-12">' +
+                '<div class="mb-1">' + buildTemplateButtons() + '</div>' +
+                '<textarea class="form-control form-control-sm st-desc" rows="2" placeholder="質性描述 / 具體事件…（可先點上方模板再填空）"></textarea>' +
+              '</div>' +
+            '</div>';
+          box.appendChild(card);
+
+          card.querySelectorAll('.tpl').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const ta = card.querySelector('.st-desc');
+              const text = sysData.templates[Number(btn.getAttribute('data-i'))].text;
+              ta.value = ta.value.trim() ? ta.value.trim() + '\n' + text : text;
+              ta.focus();
+            });
+          });
+
+          card.addEventListener('change', () => updateTagCount(card));
+        });
+
+        switchView('view-form');
+        setSignatureMode(storedSig.has);
+
+        notice('formStatus', 'info', '檢查這一節是否已有紀錄…');
+        google.script.run
+          .withSuccessHandler(applyExisting)
+          .withFailureHandler(() => hideNotice('formStatus'))
+          .getLogDetail(currentLogId);
+      }
+
+      /* ---------- 帶入其他節次的課堂內容 ---------- */
+      function toggleCopyLog() {
+        const panel = document.getElementById('copyLogPanel');
+        if (!panel.classList.contains('d-none')) { panel.classList.add('d-none'); return; }
+        panel.classList.remove('d-none');
+
+        const list = document.getElementById('copyLogList');
+        list.innerHTML = '<div class="text-muted small">讀取最近的日誌…</div>';
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.success) {
+              list.innerHTML = '<div class="text-danger small">讀取失敗：' +
+                esc((res && res.message) || '沒有回應') + '</div>';
+              return;
+            }
+            recentLogs = (res.rows || []).filter(r => r.id !== currentLogId);
+            renderCopyLogList();
+          })
+          .withFailureHandler(err => {
+            list.innerHTML = '<div class="text-danger small">讀取失敗：' + esc(err.message) + '</div>';
+          })
+          .getRecentLogs(teacher, 15);
+      }
+
+      function renderCopyLogList() {
+        const list = document.getElementById('copyLogList');
+        list.innerHTML = '';
+        if (!recentLogs.length) {
+          list.innerHTML = '<div class="text-muted small">目前沒有其他可以帶入的日誌。</div>';
+          return;
+        }
+        recentLogs.forEach((r, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm btn-light border w-100 text-start mb-1';
+          btn.innerHTML =
+            '<span class="badge bg-secondary me-1">' + esc(r.date) +
+              (r.week ? '（' + esc(r.week.slice(-1)) + '）' : '') + ' ' + esc(r.period) + '</span>' +
+            '<span class="badge bg-primary me-1">' + esc(r.group) + '</span>' +
+            (r.group === document.getElementById('formGroup').value
+              ? '<span class="badge bg-success me-1">同組</span>' : '') +
+            '<span>' + esc(r.topic || '（未填主題）') + '</span>';
+          btn.addEventListener('click', () => applyCopyLog(i));
+          list.appendChild(btn);
+        });
+      }
+
+      function applyCopyLog(i) {
+        const r = recentLogs[i];
+        if (!r) return;
+        const withStudents = document.getElementById('copyWithStudents').checked;
+        const topic  = document.getElementById('formTopic');
+        const events = document.getElementById('formEvents');
+        const where  = esc(r.date) + ' ' + esc(r.period) + '（' + esc(r.group) + '）';
+
+        const hasLesson  = !!(topic.value.trim() || events.value.trim());
+        const hasStudent = withStudents && Array.prototype.slice
+          .call(document.querySelectorAll('.student-record .st-desc')).some(t => t.value.trim());
+        if ((hasLesson || hasStudent) && !confirm('會覆蓋目前已填的課程主題、整體氛圍與特殊事件' +
+            (withStudents ? '，以及每位學生的出缺席、綜合表現、標籤與質性描述' : '（學生紀錄不受影響）') +
+            '，確定嗎？')) return;
+
+        topic.value = r.topic || '';
+        setSelect(document.getElementById('formVibe'), r.vibe);
+        events.value = r.events || '';
+        document.getElementById('copyLogPanel').classList.add('d-none');
+
+        if (!withStudents) {
+          notice('formStatus', 'info', '已帶入 ' + where + ' 的課堂內容，學生紀錄未變動，請確認後再送出。');
+          return;
+        }
+
+        notice('formStatus', 'info', '課堂內容已帶入，正在讀取 ' + where + ' 的學生紀錄…');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.found) {
+              notice('formStatus', 'warn', '課堂內容已帶入，但找不到 ' + where + ' 的學生紀錄。');
+              return;
+            }
+            const n = fillStudents(res.records);
+            const total = document.querySelectorAll('.student-record').length;
+            notice('formStatus', n ? 'ok' : 'warn',
+              '已帶入 ' + where + ' 的課堂內容，並套用 ' + n + ' / ' + total +
+              ' 位學生的紀錄' + (n < total ? '（其餘學生學號不在來源那一節，維持空白）' : '') +
+              '。請確認後再送出。');
+          })
+          .withFailureHandler(err =>
+            notice('formStatus', 'error', '課堂內容已帶入，但讀取學生紀錄失敗：' + esc(err.message)))
+          .getLogDetail(r.id);
+      }
+
+      // 把一批輔導紀錄套用到目前畫面上的學生卡片，回傳成功套用的筆數
+      function fillStudents(records) {
+        let n = 0;
+        (records || []).forEach(rec => {
+          const card = document.querySelector('.student-record[data-id="' + rec[1] + '"]');
+          if (!card) return;
+
+          card.querySelectorAll('.st-good, .st-bad').forEach(cb => { cb.checked = false; });
+          const og = card.querySelector('.st-good-other'); if (og) og.value = '';
+          const ob = card.querySelector('.st-bad-other');  if (ob) ob.value = '';
+
+          setSelect(card.querySelector('.st-attendance'), rec[3]);
+          setSelect(card.querySelector('.st-score'), rec[4]);
+          applyTags(card, 'st-good', rec[5]);
+          applyTags(card, 'st-bad',  rec[6]);
+          card.querySelector('.st-desc').value = rec[7] || '';
+          updateTagCount(card);
+          n++;
+        });
+        return n;
+      }
+
+      function applyExisting(res) {
+        if (!res || !res.found) { hideNotice('formStatus'); return; }
+
+        const log = res.log;
+        document.getElementById('formTopic').value = log[4] || '';
+        setSelect(document.getElementById('formVibe'), log[5]);
+        document.getElementById('formEvents').value = log[6] || '';
+
+        fillStudents(res.records);
+
+        notice('formStatus', 'warn',
+          '這一節在 ' + (log[9] || '先前') + ' 已由 ' + (log[8] || '') +
+          ' 填寫過，以下為既有內容，修改後送出即可覆蓋。');
+      }
+
+      function setSelect(sel, value) {
+        if (!sel) return;
+        const v = String(value == null ? '' : value).trim();
+        for (let i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === v) { sel.selectedIndex = i; return; }
+        }
+      }
+
+      function applyTags(card, cls, str) {
+        const items = String(str || '').split(/[、,，]/).map(s => s.trim()).filter(Boolean);
+        const others = [];
+        items.forEach(v => {
+          if (v.indexOf('其他：') === 0) { others.push(v.substring(3)); return; }
+          const cb = card.querySelector('.' + cls + '[value="' + v + '"]');
+          if (cb) cb.checked = true; else others.push(v);
+        });
+        const otherBox = card.querySelector('.' + cls + '-other');
+        if (otherBox) otherBox.value = others.join('、');
+      }
+
+      function updateTagCount(card) {
+        const g = card.querySelectorAll('.st-good:checked').length;
+        const b = card.querySelectorAll('.st-bad:checked').length;
+        card.querySelector('.tag-count').innerText =
+          (g + b) ? '已選 優勢 ' + g + ' / 待協助 ' + b : '未選標籤';
+      }
+
+      function collectTags(card, cls) {
+        const list = Array.prototype.slice.call(card.querySelectorAll('.' + cls + ':checked')).map(c => c.value);
+        const other = card.querySelector('.' + cls + '-other').value.trim();
+        if (other) list.push('其他：' + other);
+        return list.join('、');
+      }
+
+      function submitLog() {
+        if (!document.querySelectorAll('.student-record').length) { alert('這一組沒有學生，無法送出。'); return; }
+
+        let signaturePayload;
+        if (useStored) {
+          signaturePayload = 'USE_STORED';
+        } else {
+          if (!signaturePad || signaturePad.isEmpty()) { alert('請完成教師簽名。'); return; }
+          signaturePayload = signaturePad.toDataURL();
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true; btn.innerText = '資料儲存中，請稍候…';
+
+        const dateStr = document.getElementById('formDate').getAttribute('data-raw');
+        const period  = document.getElementById('formPeriod').value;
+        const group   = document.getElementById('formGroup').value;
+        const logId   = dateStr.replace(/\//g, '') + '-' + period + '-' + group;
+
+        const logRecord = [
+          logId, dateStr, period, group,
+          document.getElementById('formTopic').value,
+          document.getElementById('formVibe').value,
+          document.getElementById('formEvents').value
+        ];
+
+        const igpRecords = [];
+        document.querySelectorAll('.student-record').forEach(card => {
+          igpRecords.push([
+            logId,
+            card.getAttribute('data-id'),
+            card.getAttribute('data-name'),
+            card.querySelector('.st-attendance').value,
+            card.querySelector('.st-score').value,
+            collectTags(card, 'st-good'),
+            collectTags(card, 'st-bad'),
+            card.querySelector('.st-desc').value
+          ]);
+        });
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false; btn.innerText = '🚀 儲存並送出日誌';
+            if (!res.success) { notice('exportArea', 'error', '儲存失敗：' + esc(res.message)); return; }
+            currentLogId = res.logId;
+            if ((sysData.logIds || []).indexOf(res.logId) < 0) sysData.logIds.push(res.logId);
+            notice('exportArea', 'ok', esc(res.message) +
+              ' <button class="btn btn-sm btn-outline-success ms-2" id="btnExport">📄 匯出這一節</button>');
+            document.getElementById('btnExport').addEventListener('click', exportOne);
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false; btn.innerText = '🚀 儲存並送出日誌';
+            notice('exportArea', 'error', '儲存失敗：' + err.message);
+          })
+          .submitDailyLog(logRecord, igpRecords, signaturePayload, teacher);
+      }
+
+      function exportOne() {
+        notice('exportArea', 'info', '文件產生中…');
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.success) {
+              notice('exportArea', 'ok',
+                '已建立：<a href="' + res.url + '" target="_blank">Google 文件</a>　|　' +
+                '<a href="' + res.pdfUrl + '" target="_blank">PDF 列印檔</a>');
+            } else {
+              notice('exportArea', 'error', '匯出失敗：' + esc(res.message));
+            }
+          })
+          .withFailureHandler(err => notice('exportArea', 'error', '匯出失敗：' + err.message))
+          .exportLogToDoc(currentLogId);
+      }
+    </script>
+  
+    <script>
+      document.querySelectorAll('[data-demo]').forEach(function(b){
+        b.addEventListener('click',function(){
+          document.getElementById('loginAccount').value=b.dataset.demo;
+          document.getElementById('loginPassword').value='demo';
+          document.getElementById('btnLogin').click();
+        });
+      });
+    </script>
+</body>
+</html>
