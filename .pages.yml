@@ -1,0 +1,129 @@
+# Pages CMS 設定：決定後台可以編輯哪些內容。
+# 後台網址：https://app.pagescms.org（用 GitHub 帳號登入，選這個 repo）
+
+media:
+  input: assets/uploads
+  output: /assets/uploads
+
+content:
+  - name: posts
+    label: 文章
+    type: collection
+    path: _posts
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields: [title, date, published]
+      primary: title
+      sort: [date, title]
+      search: [title, tags]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 標題
+        type: string
+        required: true
+      - name: date
+        label: 發佈時間
+        description: 設成未來的時間就是定時發佈，網站每小時自動更新一次。
+        type: date
+        required: true
+        options:
+          time: true
+          format: "yyyy-MM-dd HH:mm"
+      - name: description
+        label: 摘要
+        description: 一兩句話，會顯示在文章列表裡。
+        type: text
+      - name: tags
+        label: 標籤
+        type: string
+        list: true
+      - name: published
+        label: 公開
+        description: 取消勾選就是草稿，不會出現在網站上。
+        type: boolean
+        default: true
+      - name: body
+        label: 內文
+        description: 數學式用 $...$（行內）或 $$...$$（獨立一行）。輸入 / 可以插入數學式與互動作品的範本。
+        type: rich-text
+        options:
+          preserve:
+            - { start: '$$', end: '$$' }
+            - { start: '$', end: '$' }
+          html:
+            keep: [iframe]
+          snippets:
+            - label: 數學式（獨立一行）
+              source: |
+                $$
+                x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}
+                $$
+            - label: 嵌入互動作品
+              format: html
+              source: |
+                <iframe src="/fermat-point.html" loading="lazy"></iframe>
+
+  - name: works
+    label: 首頁作品
+    type: file
+    path: _data/works.yml
+    list: true
+    fields:
+      - name: category
+        label: 分類
+        type: select
+        required: true
+        options:
+          values:
+            - { value: algebra, label: 數與代數 }
+            - { value: geometry, label: 幾何與空間 }
+            - { value: probability, label: 機率 }
+            - { value: applied, label: 應用與模擬 }
+            - { value: systems, label: 教學與行政系統 }
+      - name: title
+        label: 名稱
+        type: string
+        required: true
+      - name: en
+        label: 英文名稱
+        type: string
+      - name: description
+        label: 說明
+        type: text
+      - name: tags
+        label: 標籤
+        type: string
+        list: true
+      - name: link
+        label: 連結
+        description: 例如 factorization.html 或 systems/igp.html（跟首頁的相對路徑）
+        type: string
+        required: true
+      - name: button
+        label: 按鈕文字
+        description: 例如：開始探索、開始挑戰
+        type: string
+        default: 開始探索
+
+  - name: categories
+    label: 首頁分類
+    type: file
+    path: _data/categories.yml
+    list: true
+    fields:
+      - name: id
+        label: 代號（不要改）
+        type: string
+        required: true
+      - name: name
+        label: 名稱
+        type: string
+      - name: color
+        label: 顏色
+        type: string
+      - name: intro
+        label: 分類說明
+        type: text
