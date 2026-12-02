@@ -99,6 +99,10 @@ input.err { border-color: var(--bad); background: var(--bad-l); }
 .aitem.empty { color: var(--primary); font-size: .85rem; }
 .aitem .meta { display: block; font-size: .75rem; color: var(--muted); }
 
+/* 學期總表、單次登錄：班級、座號、姓名不換行 */
+#sumT td:nth-child(-n+3), #sumT th:nth-child(-n+3),
+#stbl td:nth-child(-n+3), #stbl th:nth-child(-n+3) { white-space: nowrap; }
+
 /* 表格登錄 */
 .grid-wrap { max-height: 70vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
 table.grid-t { width: auto; border-collapse: separate; border-spacing: 0; }
@@ -188,7 +192,6 @@ details.stat-panel[open] > summary { margin-bottom: 4px; }
   table.t th, table.t td { padding: 4px 6px; font-size: 12px; }
 }
 </style>
-
 <style>
 .demo-quick { margin: 0 0 16px; display: grid; gap: 6px; }
 .demo-quick-h { font-size: .82rem; color: var(--muted); }
@@ -197,14 +200,11 @@ details.stat-panel[open] > summary { margin-bottom: 4px; }
 .demo-q b { font-size: .95rem; }
 .demo-q span { font-size: .8rem; color: var(--muted); font-family: Menlo, Consolas, monospace; }
 .demo-q small { font-size: .78rem; color: #4b5663; }
-.demo-tag { position: fixed; left: 12px; bottom: 12px; z-index: 90; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  background: #24303d; color: #fff; border-radius: 10px; padding: 7px 10px; font-size: .8rem; box-shadow: 0 4px 14px rgba(0,0,0,.2); max-width: calc(100vw - 24px); }
-.demo-tag b { color: #ffd54a; }
-.demo-tag span { opacity: .8; }
-.demo-tag button, .demo-tag a { font: inherit; font-size: .78rem; color: #fff; background: rgba(255,255,255,.12); border: 0; border-radius: 6px; padding: 3px 8px; cursor: pointer; text-decoration: none; }
-.demo-tag button:hover, .demo-tag a:hover { background: rgba(255,255,255,.25); }
-@media (max-width: 600px) { .demo-tag span { display: none; } }
-@media print { .demo-tag { display: none !important; } }
+.demo-banner{background:#1e2a33;color:#e6edf2;font-size:13px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;text-align:center;line-height:1.5}
+.demo-banner b{color:#fff}
+.demo-banner a,.demo-banner button{color:#9fd8d2;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+@media print{.demo-banner{display:none!important}}
+.login-wrap { min-height: calc(100vh - 40px); }
 </style>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -2647,14 +2647,14 @@ window.__seedGrade = function (G, util) {
     });
   };
 
-  var tag = document.createElement('div');
-  tag.className = 'demo-tag';
-  tag.innerHTML = '<b>示範版</b><span>資料全部虛構，只存在這台電腦</span>' +
-    '<button type="button" id="demo-reset">重置資料</button><a href="grade.html">介紹</a>';
-  document.body.appendChild(tag);
+  var bar = document.createElement('div');
+  bar.className = 'demo-banner';
+  bar.innerHTML = '<span><b>示範版</b>・學校、老師、學生、成績都是虛構的，資料只存在你這台裝置的瀏覽器裡</span>' +
+    '<a href="grade.html">← 系統介紹</a><a href="../">回作品集</a><button type="button" id="demo-reset">重置示範資料</button>';
+  document.body.insertBefore(bar, document.body.firstChild);
   document.getElementById('demo-reset').addEventListener('click', function () {
     var b = this;
-    if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '再按一次確認'; setTimeout(function () { delete b.dataset.arm; b.textContent = '重置資料'; }, 3000); return; }
+    if (!b.dataset.arm) { b.dataset.arm = '1'; b.textContent = '再按一次確認重置'; setTimeout(function () { delete b.dataset.arm; b.textContent = '重置示範資料'; }, 3000); return; }
     window.__GRADE_DEMO.reset();
   });
 

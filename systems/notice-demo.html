@@ -830,6 +830,10 @@ const PdfSched = (function(){
 .nd-danger:hover:not(:disabled){border-color:#a32d2d;color:#a32d2d}
 @media print{.nd,.nd-card{display:none!important}}
 @media (max-width:640px){.nd{padding:0}.nd-win{border-radius:0;height:100%}}
+.demo-banner{background:#1e2a33;color:#e6edf2;font-size:13px;padding:8px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;text-align:center;line-height:1.5}
+.demo-banner b{color:#fff}
+.demo-banner a,.demo-banner button{color:#9fd8d2;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+@media print{.demo-banner{display:none!important}}
 
 #fs-pullout .row > label:nth-child(3){grid-column:1/-1}
 
@@ -5266,13 +5270,24 @@ window.__TAIL = true;      // 這一行是檔案結尾的標記，請不要刪�
     ? '<b>示範版</b>學校、老師、學生都是虛構的，放心按、放心印。資料只存在這台電腦，隨時可以重置。'
       + '<div class="nd-btns"><button class="ghost" id="nd-open1">資料管理</button>'
       + '<button class="ghost" id="nd-reset">重置示範資料</button>'
-      + '<a class="ghost" href="notice-tool.html">改用網頁版</a><a class="ghost" href="notice.html">介紹</a></div>'
+      + '<a class="ghost" href="notice-tool.html">改用網頁版</a></div>'
     : '<b>網頁版</b>名單、模板、印章都只存在這台電腦的瀏覽器，不會上傳到任何地方。換電腦前請先備份。'
       + '<div class="nd-btns"><button class="ghost" id="nd-open1">資料管理</button>'
-      + '<button class="ghost" id="nd-backup1">備份</button>'
-      + '<a class="ghost" href="notice.html">介紹</a></div>';
+      + '<button class="ghost" id="nd-backup1">備份</button></div>';
   var lede = document.querySelector('.panel .lede');
   lede.parentNode.insertBefore(card, lede.nextSibling);
+
+  /* ---------- 頂端橫幅（和其他示範頁一致） ---------- */
+  var bar = document.createElement('div');
+  bar.className = 'demo-banner';
+  bar.innerHTML = (DEMO
+    ? '<span><b>示範版</b>・學校、老師、學生都是虛構的，資料只存在你這台裝置的瀏覽器裡</span>'
+    : '<span><b>網頁版</b>・名單、模板、印章都只存在這台電腦的瀏覽器，不會上傳</span>')
+    + '<a href="notice.html">← 系統介紹</a><a href="../">回作品集</a>';
+  document.body.insertBefore(bar, document.body.firstChild);
+  var app = document.querySelector('.app');
+  function fit() { if (app && innerWidth > 820) app.style.height = 'calc(100% - ' + bar.offsetHeight + 'px)'; else if (app) app.style.height = ''; }
+  fit(); addEventListener('resize', fit);
 
   /* ---------- 資料管理視窗 ---------- */
   var box = document.createElement('div');
