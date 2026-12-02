@@ -1,0 +1,23 @@
+# 網站設定。改完存檔，GitHub 會自動重建網站。
+title: 數學動態探究室
+author: 張仲緯
+description: 國中數理資優班數學教師張仲緯的作品集：互動數學教材、教學與行政系統，以及教學筆記。
+lang: zh-TW
+timezone: Asia/Taipei
+
+# 文章網址：/blog/年/月/標題/
+permalink: /blog/:year/:month/:title/
+
+# 日期還沒到的文章先不顯示（定時發佈）
+future: false
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  math_engine: mathjax   # 讓 $$...$$ 交給網頁上的 KaTeX 排版
+
+exclude:
+  - README.md
+  - .pages.yml
+  - _build

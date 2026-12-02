@@ -1,19 +1,15 @@
-/* 系統介紹頁共用樣式（與首頁同一套色彩） */
+/* 系統介紹頁共用樣式（與首頁同一套「講義紙感」） */
 :root {
-  --bg: #f6f5f1;
-  --surface: #ffffff;
-  --text: #1f2328;
-  --muted: #5c636e;
-  --line: #e3e1da;
-  --accent: #0f6e6e;
-  --accent-soft: #e3f0ef;
-  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.05);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181c; --surface: #1f2228; --text: #e8e9eb; --muted: #a0a6b0; --line: #2e323a;
-    --accent: #4fd1c5; --accent-soft: #17312f; --shadow: none;
-  }
+  --bg: #faf8f3;
+  --surface: #fffefb;
+  --text: #2a2a28;
+  --muted: #6b6861;
+  --line: #e4dfd3;
+  --accent: #2f5d50;
+  --accent-soft: #edf1ea;
+  --shadow: none;
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 body {
@@ -79,3 +75,15 @@ footer { padding: 34px 0 44px; color: var(--muted); font-size: .85rem; border-to
   .feature, .feature.flip { grid-template-columns: 1fr; gap: 14px; }
   .feature.flip .text { order: 0; }
 }
+
+/* 講義紙感：明體標題、細框、小圓角 */
+h1, h2, h3 { font-family: var(--serif); letter-spacing: .03em; }
+header.hero { border-bottom: 2px solid var(--text); margin-bottom: 8px; }
+.eyebrow { letter-spacing: .2em; }
+.chip { border-radius: 3px; background: transparent; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.btn { border-radius: 4px; }
+.card { border-radius: 4px; }
+.steps li { border-radius: 4px; }
+.note { border-radius: 4px; border-left: 3px solid var(--accent); }
+figure img { border-radius: 4px; }
+header.hero + section { border-top: 0; }

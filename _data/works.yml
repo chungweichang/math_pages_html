@@ -1,0 +1,79 @@
+# 首頁的作品清單，依這裡的順序顯示。
+# 新增作品：在 Pages CMS 的「首頁作品」加一筆，或照下面的格式多寫一段。
+- category: algebra
+  title: 因式分解大師
+  en: Factorization Challenge
+  description: 用十字交乘把 ax² + bx + c 拆成兩個一次式。有單題練習、限時衝刺、生存挑戰，也可以兩人搶答對戰；成績會進全班排行榜。
+  tags: [十字交乘, 遊戲, 雙人對戰]
+  link: factorization.html
+  button: 開始挑戰
+- category: algebra
+  title: 螺旋機器人
+  en: Spiral Coordinates
+  description: 機器人繞著方形螺旋往外走。先找出四個轉角的一般式，再只用公式算出第 n 步的位置；打開質數模式，看看質數為什麼排成斜線。
+  tags: [坐標平面, 一般式, 質數]
+  link: spiral-robot.html
+  button: 開始探索
+- category: algebra
+  title: 無窮根號會停在哪？
+  en: Infinite Nested Radical
+  description: √(k + √(k + √(k + …))) 最後等於多少？一步步畫出蛛網圖，看數值怎麼逼近曲線與 y = x 的交點。
+  tags: [迭代, 一元二次方程式, 延伸]
+  link: infinite-sqrt.html
+  button: 開始探索
+- category: geometry
+  title: 費馬點：從實驗到證明
+  en: Fermat Point
+  description: 三角形內哪一點到三個頂點的距離和最小？先拖曳 P 點收集數據，再用「旋轉 60°」完成證明，最後看看某個角超過 120° 時會發生什麼。
+  tags: [旋轉, 最短路徑, 證明]
+  link: fermat-point.html
+  button: 開始探索
+- category: geometry
+  title: 正方體變身菱形十二面體
+  en: Rhombic Dodecahedron
+  description: 在正方體的六個面上各長出一個四角錐，就拼成菱形十二面體。可以旋轉 3D 模型，也能看展開、再反向摺回的過程。
+  tags: [立體圖形, 3D]
+  link: rhombic-dodecahedron.html
+  button: 開始探索
+- category: probability
+  title: 換門還是不換？蒙提霍爾問題
+  en: Monty Hall Problem
+  description: 主持人打開一扇山羊門後，你要不要換？先自己玩幾局，再一口氣模擬上萬次，看實驗結果和理論機率對不對得上。門的數量也可以自己改。
+  tags: [機率, 大數法則, 模擬]
+  link: monty.html
+  button: 開始實驗
+- category: applied
+  title: 動態行程問題
+  en: Meeting & Chasing Problems
+  description: 兩人相向而行什麼時候相遇？圓形跑道上追上再折返要多久？用動畫和時間軸對照你的算式。
+  tags: [行程問題, 速率]
+  link: motion-simulator.html
+  button: 開始觀察
+- category: applied
+  title: 投石器實驗室
+  en: Catapult Lab
+  description: 改變發射角度、彈力和質量，記錄每次的飛行距離。練習一次只改一個變因，再把數據畫成折線圖。
+  tags: [控制變因, 數據, 拋物線]
+  link: catapult.html
+  button: 開始實驗
+- category: systems
+  title: IGP 會議填寫系統
+  en: Individualized Guidance Plan
+  description: 資優班教師、普通班導師、家長三方各自登入，線上填寫觀察、勾選標籤自動成句、線上簽名，最後一鍵產出會議紀錄 PDF。
+  tags: [三種身分權限, 線上簽名, Apps Script]
+  link: systems/igp.html
+  button: 看介紹與示範
+- category: systems
+  title: 資優班教室日誌系統
+  en: Classroom Log
+  description: 依學期行事曆顯示本週課表，點一下課堂就能記錄課程內容與每位學生的表現標籤，一鍵匯出週報表。
+  tags: [課表, 學生表現紀錄, Apps Script]
+  link: systems/diary.html
+  button: 看介紹與示範
+- category: systems
+  title: 通知單產生器
+  en: Notice Generator
+  description: 選人、寫內容、排版、列印四步完成。一份通知自動套印每位學生，家長聯、導師聯、存查聯一次印好；資優抽離時依課表自動找出原班老師。
+  tags: [套印與排版, 資優抽離, 網頁版可直接用]
+  link: systems/notice.html
+  button: 看介紹、示範與網頁版
