@@ -1,9 +1,0 @@
-{%- comment -%}
-  算出這一頁回到網站根目錄的相對路徑（例如 ../../../），
-  這樣不論網站放在 帳號.github.io 還是 帳號.github.io/專案名稱/ 底下，連結都正確。
-{%- endcomment -%}
-{%- assign _parts = page.url | split: '/' -%}
-{%- assign _n = 0 -%}
-{%- for _p in _parts -%}{%- if _p != '' -%}{%- assign _n = _n | plus: 1 -%}{%- endif -%}{%- endfor -%}
-{%- if page.url contains '.html' -%}{%- assign _n = _n | minus: 1 -%}{%- endif -%}
-{%- capture root -%}{%- if _n > 0 -%}{%- for _i in (1.._n) -%}../{%- endfor -%}{%- endif -%}{%- endcapture -%}
