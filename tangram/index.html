@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>七巧板闖關</title>
+<meta name="claude:search" content="A night-sky themed tangram puzzle game for touch screens: 47 levels where black silhouettes glow like constellations, plus a 3-minute challenge, a free-build mode where players save their own figures as puzzles for others, animated explanations of tangram paradoxes, coins earned from stars, quizzes and reading cards, and step-by-step hints from a tangram cat mascot. Also called 七巧板 or tangram game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#070c24;--sky2:#14205a;--board:#0d1640;--card:#121c48;--ink:#eef2ff;--soft:#9fb0e0;--line:#2a3a7a;--gold:#ffd166;--glow:#8fd3ff;--ok:#4ade80;--red:#ff6b6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;
+ background:radial-gradient(1px 1px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 72% 12%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fffa,transparent),radial-gradient(1px 1px at 88% 60%,#fff7,transparent),radial-gradient(1px 1px at 25% 88%,#fff8,transparent),radial-gradient(1.5px 1.5px at 60% 35%,#fff9,transparent),radial-gradient(120% 80% at 50% 0%,var(--sky2),var(--sky) 70%);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.view{position:fixed;inset:0;display:none;flex-direction:column}
+.view.on{display:flex}
+.glass{background:#ffffff14;border:1px solid #ffffff22}
+.goldb{background:var(--gold);color:#2b1d00}
+.coins{display:inline-flex;align-items:center;gap:6px;background:#0008;border:1px solid #ffd16655;border-radius:999px;padding:5px 14px 5px 6px;font-weight:900;font-size:18px}
+.coin{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c4,#ffd166 45%,#d99a00);box-shadow:0 0 10px #ffd16688;display:inline-grid;place-items:center;color:#7a5200;font-size:13px;font-weight:900}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{overflow-y:auto}
+.hero{padding:18px max(16px,4vw) 6px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.hero h1{margin:0;font-size:clamp(34px,6vw,54px);line-height:1.05;font-weight:900;letter-spacing:.04em;text-shadow:0 0 18px #8fd3ff88}
+.hero p{margin:4px 0 0;color:var(--soft)}
+.hero .sp{flex:1}
+.cat{width:84px;height:84px;flex:none;filter:drop-shadow(0 0 8px #8fd3ff66)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:8px max(16px,4vw)}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;min-height:78px;text-align:left;border-radius:18px}
+.mode b{font-size:17px}.mode span{font-size:13px;color:var(--soft);font-weight:400}
+.mode.goldb span{color:#5a4300}
+.grade{display:flex;align-items:center;gap:8px;padding:6px max(16px,4vw);color:var(--soft);font-size:14px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#0006;border-radius:999px;padding:3px}
+.seg button{border-radius:999px;min-height:36px;padding:0 14px;background:none;color:var(--soft)}
+.seg button.on{background:var(--gold);color:#2b1d00}
+.tier{padding:4px max(16px,4vw)}
+.tier h2{margin:16px 0 8px;font-size:20px;display:flex;align-items:center;gap:10px}
+.tier h2 small{font-weight:400;color:var(--soft);font-size:14px}
+.tier h2 .bar{flex:1;max-width:180px;height:6px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.tier h2 .bar i{display:block;height:100%;background:var(--gold)}
+.stars{color:var(--gold);letter-spacing:1px;text-shadow:0 0 8px #ffd16688}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{background:linear-gradient(160deg,#18256199,#0d164099);border:1px solid var(--line);border-radius:18px;padding:8px 10px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;position:relative}
+.tile svg{width:100%;height:74px;display:block;margin-bottom:2px}
+.tile b{font-size:12px;color:var(--soft);font-weight:700}
+.tile span{font-size:15px;font-weight:900;line-height:1.25}
+.tile i{font-style:normal;color:var(--gold);font-size:14px;letter-spacing:1px;min-height:20px}
+.tile.done{border-color:#ffd166aa;box-shadow:0 0 14px #ffd16633}
+.foot{padding:20px max(16px,4vw) 44px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--soft);font-size:13px}
+</style>
+<section id="home" class="view on">
+  <svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="mg" cx="35%" cy="35%"><stop offset="0" stop-color="#fffbe6"/><stop offset=".7" stop-color="#ffe7a3"/><stop offset="1" stop-color="#f5c96a"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#mg)"/><circle cx="64" cy="40" r="34" fill="#0d1545"/></svg>
+  <svg class="planet" viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><ellipse cx="60" cy="42" rx="56" ry="13" fill="none" stroke="#fbcfe8" stroke-opacity=".55" stroke-width="3"/><circle cx="60" cy="40" r="24" fill="url(#pg)"/><path d="M4 42a56 13 0 0 0 112 0" fill="none" stroke="#fbcfe8" stroke-opacity=".9" stroke-width="3"/></svg>
+  <div class="hero">
+    <svg class="cat" id="catHero" viewBox="0 0 8 6"></svg>
+    <div class="ttl"><h1>七巧板闖關</h1><p>把 7 片星光拼進夜空裡的星座。卡關了，七巧貓會給你提示！</p></div>
+    <div class="sp"></div>
+    <button id="soundBtn" class="glass" aria-label="音效開關">音效：開</button>
+    <div class="coins" title="智慧幣"><span class="coin">智</span><span class="coinN">3</span></div>
+  </div>
+  <div class="modes">
+    <button class="mode m-rush" id="rushBtn"><svg class="mi" viewBox="0 0 32 32"><path d="M9 4h14M9 28h14M10 4c0 7 12 8 12 12s-12 5-12 12M22 4c0 7-12 8-12 12s12 5 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12 25c1-3 7-3 8 0z" fill="currentColor"/></svg><b>限時挑戰 3 分鐘</b><span id="rushBest">能過幾關？</span></button>
+    <button class="mode m-duel" id="duelBtn"><svg class="mi" viewBox="0 0 32 32"><circle cx="10" cy="9" r="4" fill="currentColor"/><circle cx="22" cy="9" r="4" fill="currentColor" opacity=".7"/><path d="M3 26c0-5 3-9 7-9s7 4 7 9z" fill="currentColor"/><path d="M15 26c0-5 3-9 7-9s7 4 7 9z" fill="currentColor" opacity=".7"/></svg><b>雙人對戰</b><span>同一個圖形，比誰先拼完</span></button>
+    <button class="mode m-guess" id="guessBtn"><svg class="mi" viewBox="0 0 32 32"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="5" fill="currentColor"/></svg><b>猜猜我是誰</b><span id="gBestTxt">剪影慢慢出現，越早猜到越高分</span></button>
+    <button class="mode m-create" id="createBtn"><svg class="mi" viewBox="0 0 32 32"><path d="M16 3l2.6 7.4L26 13l-7.4 2.6L16 23l-2.6-7.4L6 13l7.4-2.6z" fill="currentColor"/><path d="M25 20l1.2 3.3 3.3 1.2-3.3 1.2L25 29l-1.2-3.3-3.3-1.2 3.3-1.2z" fill="currentColor" opacity=".7"/></svg><b>自由創作</b><span id="createSub">拼出自己的圖形，出題給別人</span></button>
+    <button class="mode m-gal" id="galleryBtn"><svg class="mi" viewBox="0 0 32 32"><path d="M4 26L13 8l9 18z" fill="currentColor" opacity=".55"/><rect x="17" y="12" width="11" height="11" fill="currentColor"/><path d="M17 28h11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><b>玩家出題</b><span id="galN">挑戰大家的作品</span></button>
+    <button class="mode m-card" id="cardsHome"><svg class="mi" viewBox="0 0 32 32"><rect x="5" y="7" width="15" height="20" rx="3" fill="currentColor" opacity=".55" transform="rotate(-10 12 17)"/><rect x="12" y="5" width="15" height="20" rx="3" fill="currentColor"/><path d="M16 12h7M16 16h7M16 20h4" stroke="#0b1238" stroke-width="2" stroke-linecap="round"/></svg><b>知識卡收集</b><span id="cardN">0/8</span></button>
+    <button class="mode m-quiz" id="quizHome"><svg class="mi" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="currentColor"/><path d="M12.5 12.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M16 22v.5" fill="none" stroke="#0b1238" stroke-width="2.6" stroke-linecap="round"/></svg><b>答題賺智慧幣</b><span>答對一題得 1 枚</span></button>
+  </div>
+  <div class="grade">題目程度：<span class="seg" id="gradeSeg"><button data-g="elem">國小</button><button data-g="adv">國中以上</button></span><span>國小模式不會出現根號和外角的題目</span></div>
+  <div class="tabs"><span class="seg big" id="tabSeg"><button data-t="lv">闖關 47 關</button><button data-t="th">主題挑戰</button></span></div>
+  <div id="tiers"></div><div id="themes" hidden></div>
+  <div class="foot">
+    <button class="glass" id="resetBtn">下一位玩家（重新開始）</button>
+    <button class="glass admin-btn" id="adminBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>管理者</button>
+    <span>題目改編自《大玩算數》第 10～12 題；每一題都經電腦驗證拼得出來。</span>
+  </div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.top h2{margin:0;font-size:clamp(18px,3vw,24px);font-weight:900;line-height:1.2;flex:1}
+.top h2 small{display:block;font-size:13px;color:var(--soft);font-weight:400}
+.ins{margin:0 12px 6px;color:#cdd8fb;font-size:15px}
+.stage{flex:1;margin:0 12px;background:radial-gradient(90% 90% at 30% 20%,#16235c,var(--board));border:1px solid var(--line);border-radius:22px;position:relative;overflow:hidden;box-shadow:inset 0 0 60px #0008}
+#board{width:100%;height:100%;display:block;touch-action:none}
+#fx{position:absolute;inset:0;pointer-events:none}
+.tools{display:flex;gap:8px;padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));flex-wrap:wrap;justify-content:center}
+.tools button{display:inline-flex;align-items:center;gap:6px}
+.tools button svg{width:22px;height:22px}
+.tools button:disabled{opacity:.35}
+.tools .hint.free{animation:pulse .9s infinite alternate;background:#7cf0a8}
+@keyframes pulse{to{transform:scale(1.07)}}
+.timer{font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px;font-weight:700}
+.timer.rush{color:var(--gold);font-size:22px}
+.tag{position:absolute;left:16px;top:10px;color:var(--soft);font-weight:900;font-size:20px}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#0b1238ee;border:1px solid #8fd3ff66;color:#fff;padding:8px 18px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.piece{cursor:grab}
+.twk{animation:twk 2.4s infinite ease-in-out}
+@keyframes twk{50%{opacity:.35}}
+.glowL{animation:gl .9s infinite alternate}
+@keyframes gl{from{stroke-opacity:.25}to{stroke-opacity:1}}
+</style>
+<section id="play" class="view">
+  <div class="top">
+    <button class="glass" id="back" aria-label="回首頁">‹ 首頁</button>
+    <h2 id="ptitle">第 1 關</h2>
+    <span class="timer" id="timer">0:00</span>
+    <div class="coins"><span class="coin">智</span><span class="coinN">3</span></div>
+  </div>
+  <p class="ins" id="pins"></p>
+  <div class="stage"><svg id="board"></svg><canvas id="fx"></canvas><div class="tag" id="stag"></div><div class="toast" id="toast"></div></div>
+  <div class="tools" id="tools">
+    <button class="glass" id="rotL" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 3v5h5"/></svg>左轉</button>
+    <button class="glass" id="rotR" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v5h-5"/></svg>右轉</button>
+    <button class="glass" id="flip" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 3v18"/><path d="M9 7 3 17h6z"/><path d="M15 7l6 10h-6z" fill="currentColor"/></svg>翻面</button>
+    <button class="glass" id="tidy">收回全部</button>
+    <button class="glass" id="skipBtn" hidden>跳過這關</button>
+    <button class="glass" id="quizPlay">答題賺幣</button>
+    <button class="goldb hint" id="hintBtn">提示</button>
+    <button class="goldb" id="saveBtn" hidden>完成作品</button>
+  </div>
+</section>
+
+<style>
+.modal{position:fixed;inset:0;background:#02051acc;display:none;place-items:center;padding:16px;z-index:5}
+.modal.on{display:grid}
+.card{background:linear-gradient(170deg,#18256a,var(--card));border:1px solid #8fd3ff44;color:var(--ink);border-radius:24px;padding:22px;width:min(580px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 0 40px #4f8cff33,0 20px 50px #0009}
+.card h3{margin:0 0 8px;font-size:24px;font-weight:900;line-height:1.2}
+.card p{margin:8px 0}
+.muted{color:var(--soft);font-size:15px}
+.say{display:flex;gap:12px;align-items:flex-start;margin:6px 0 10px}
+.say svg{width:76px;height:60px;flex:none}
+.say div{background:#ffffff14;border-radius:16px;padding:10px 14px;position:relative;flex:1}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{background:#ffffff14;border:1px solid #ffffff22;text-align:left;padding:10px 14px}
+.opts button.right{background:#1f9d55;border-color:#4ade80}
+.opts button.wrong{background:#b83a3a;border-color:#ff6b6b}
+.hrow{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff1a;margin:8px 0;flex-wrap:wrap}
+.hrow div{flex:1;min-width:180px}
+.hrow b{display:block;font-size:17px}
+.hrow span{font-size:14px;color:var(--soft)}
+.hrow button{white-space:nowrap}
+.hrow button:disabled{opacity:.4}
+.hrow.used{border-color:#4ade80}
+.htext{background:#ffd16614;border:1px solid #ffd16644;border-radius:14px;padding:12px 14px;margin:8px 0}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.big{font-size:44px;color:var(--gold);letter-spacing:6px;text-align:center;margin:4px 0;text-shadow:0 0 14px #ffd16699}
+.qref{display:flex;align-items:center;gap:14px;margin:6px 0 4px;color:var(--soft);font-size:14px;line-height:1.5}
+.qref svg{width:104px;height:104px;flex:none}
+.kgrid,.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.ktile{background:#ffffff10;border:1px solid #ffffff22;text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:88px}
+.ktile b{font-size:13px;color:var(--soft)}.ktile span{font-weight:900}.ktile i{font-style:normal;font-size:13px;color:var(--soft);margin-top:auto}
+.ktile.got{background:var(--gold);color:#2b1d00}.ktile.got i,.ktile.got b{color:#5a4300}
+.ktile svg{width:100%;height:70px}
+input.name{width:100%;font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid #8fd3ff66;background:#0008;color:#fff;margin:8px 0}
+.anim{width:100%;height:260px;display:block;background:#0b1238;border-radius:16px;margin:8px 0}
+</style>
+
+<style>
+.tabs{padding:10px max(16px,4vw) 0}
+.seg.big button{min-height:44px;padding:0 22px;font-size:17px}
+.tdesc{margin:-2px 0 10px;color:#cbd5f5;font-size:14px}
+.crow{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.clab{width:76px;flex:none;font-weight:900;padding-top:20px;color:var(--ac)}.clab small{display:block;color:var(--soft);font-weight:400}
+.crow .grid{flex:1}
+.mfc{font-style:normal;color:var(--ac);font-size:13px;letter-spacing:0}
+.mfound{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:10px 0}
+.mfound div{background:#ffffff10;border-radius:12px;padding:6px;text-align:center;font-size:13px;color:var(--soft)}
+.mfound svg{width:100%;height:80px;display:block}
+.m-duel{background:linear-gradient(135deg,#3b82f6,#a855f7 55%,#ec4899)}
+.m-guess{background:linear-gradient(135deg,#84cc16,#0d9488)}
+.m-duel .mi,.m-guess .mi{color:#fff}
+.dwrap{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px max(10px,env(safe-area-inset-bottom))}
+.dwrap.side{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.dwrap.face{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.dwrap.face #dsA{transform:rotate(180deg)}
+.dlay{min-height:38px;font-size:14px;padding:0 12px;margin-right:8px}
+.dlopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlopts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;min-height:0;border-radius:16px}
+.dlopts button.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;background:#ffd16622}
+.dlopts svg{width:70px;height:46px;color:#c7d2fe}.dlopts span{font-size:12px;color:var(--soft);font-weight:400}
+input.pw{display:block;width:100%;margin:8px 0;min-height:48px;font-size:17px;padding:0 14px;border-radius:14px;border:1px solid #8fd3ff55;background:#0008;color:#fff}
+input.pw:focus{outline:2px solid #8fd3ff}
+.pwrules{margin:6px 0 8px;padding-left:20px;color:#cbd5f5;font-size:14px;line-height:1.6}
+.pwshow{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.pwmeter{font-size:14px;font-weight:700;min-height:20px;color:#fca5a5}.pwmeter[data-s="3"]{color:#fde047}.pwmeter[data-s="4"]{color:#4ade80}.pwmeter[data-s="2"],.pwmeter[data-s="1"]{color:#fdba74}
+.dside{position:relative;display:flex;flex-direction:column;border-radius:22px;border:2px solid var(--pc);background:radial-gradient(90% 90% at 30% 20%,#1b2a6ecc,#0b1340dd);box-shadow:0 0 24px color-mix(in srgb,var(--pc) 35%,transparent),inset 0 0 60px #000a;overflow:hidden}
+#dsA{--pc:#60a5fa}#dsB{--pc:#f472b6}
+.dhead{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+.dhead b{color:var(--pc);font-size:18px;font-weight:900}
+.dboard{flex:1;width:100%;min-height:0;touch-action:none}
+.dtools{display:flex;gap:8px;padding:0 10px 10px;justify-content:center}
+.dtools button{min-height:40px;font-size:15px}
+.dover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#050920aa;text-align:center;font-weight:700}
+.dover.on{display:flex}
+.dover .cd{font-size:84px;font-weight:900;line-height:1;color:var(--pc);text-shadow:0 0 24px var(--pc);animation:pop .8s}
+.dover.win{background:color-mix(in srgb,var(--pc) 30%,#050920cc)}
+@keyframes pop{from{transform:scale(1.6);opacity:0}}
+.dscore{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;background:#0008;border-radius:999px;padding:2px 16px}
+.pa{color:#60a5fa}.pb{color:#f472b6}
+.gstage{display:flex;flex-direction:column}
+#gsvg{flex:1;width:100%;min-height:0}
+.gbar{height:8px;margin:0 16px 14px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.gbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#84cc16,#ffd166);transition:width .2s linear}
+.gopts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 12px max(12px,env(safe-area-inset-bottom))}
+.gopt{min-height:64px;font-size:22px;font-weight:900}
+.gopt.right{background:#1f9d55;border-color:#4ade80}.gopt.wrong{background:#b83a3a;opacity:.6}
+.gcell{animation:gin .5s}
+@keyframes gin{from{opacity:0}}
+</style>
+<section id="duel" class="view">
+  <div class="top"><button class="glass" id="duelBack" aria-label="回首頁">‹ 首頁</button><h2>雙人對戰<small id="duelSub"></small></h2><button class="glass dlay" id="dlayBtn">改成面對面</button><div class="dscore" id="dscore"></div></div>
+  <div class="dwrap side" id="dwrap">
+    <div class="dside" id="dsA"><div class="dhead"><b>藍隊</b></div><svg class="dboard" id="dbA"></svg><div class="dtools"><button class="glass" data-d="A" data-op="flip">翻面</button><button class="glass" data-d="A" data-op="tidy">收回全部</button></div><div class="dover" id="doA"></div></div>
+    <div class="dside" id="dsB"><div class="dhead"><b>粉紅隊</b></div><svg class="dboard" id="dbB"></svg><div class="dtools"><button class="glass" data-d="B" data-op="flip">翻面</button><button class="glass" data-d="B" data-op="tidy">收回全部</button></div><div class="dover" id="doB"></div></div>
+  </div>
+</section>
+<section id="guess" class="view">
+  <div class="top"><button class="glass" id="gBack" aria-label="回首頁">‹ 首頁</button><h2>猜猜我是誰<small id="gSub"></small></h2><span class="timer rush" id="gScore">0 分</span></div>
+  <p class="ins">剪影會一塊一塊慢慢出現。猜到是什麼就快按答案！越早猜對分數越高，猜錯扣 10 分。</p>
+  <div class="stage gstage"><svg id="gsvg"></svg><div class="gbar"><i id="gbar"></i></div></div>
+  <div class="gopts" id="gopts"></div>
+</section>
+<div class="modal" id="modal"><div class="card" id="mcard"></div></div>
+
+<style id="theme2">
+/* ===== sky layers ===== */
+body{background:#050920}
+#neb{position:fixed;inset:-10%;z-index:-2;pointer-events:none;
+ background:radial-gradient(38% 30% at 18% 14%,#7c3aed55,transparent 70%),radial-gradient(34% 28% at 86% 26%,#db277744,transparent 70%),radial-gradient(40% 34% at 70% 88%,#0891b244,transparent 70%),radial-gradient(30% 26% at 10% 80%,#2563eb40,transparent 70%),radial-gradient(120% 90% at 50% 0%,#18246a,#070b26 60%,#04061a);
+ animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(2%,-2%) scale(1.06) rotate(1.5deg)}}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+.view{background:transparent}
+/* ===== hero ===== */
+#home{overflow-x:hidden}
+.hero{position:relative;padding-top:max(22px,env(safe-area-inset-top))}
+.moon{position:absolute;left:calc(46% + 150px);top:12px;width:62px;opacity:.9;filter:drop-shadow(0 0 22px #ffe7a399);pointer-events:none;z-index:-1}
+.planet{position:absolute;left:46%;top:6px;width:110px;opacity:.75;filter:drop-shadow(0 0 14px #c084fc88);pointer-events:none;animation:bob 7s ease-in-out infinite;z-index:-1}
+@keyframes bob{50%{transform:translateY(8px) rotate(-4deg)}}
+.cat{width:100px;height:100px;overflow:visible;filter:drop-shadow(0 0 14px #8fd3ff55);animation:catbob 3.2s ease-in-out infinite;touch-action:manipulation}
+@keyframes catbob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.hero h1{font-family:"Noto Serif TC","Noto Sans TC",serif;letter-spacing:.08em;background:linear-gradient(100deg,#fff6c4 0%,#ffd166 25%,#ff9ecb 50%,#a5b4fc 75%,#fff6c4 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px #ffb4d966);animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.hero p{color:#c7d2fe}
+/* ===== mode cards ===== */
+.modes{gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.mode{position:relative;overflow:hidden;border:1px solid #ffffff2a;color:#fff;padding:14px 16px 14px 62px;min-height:84px;transition:transform .15s;box-shadow:0 8px 24px #0006,inset 0 1px 0 #ffffff40}
+.mode:active{transform:scale(.97)}
+.mode::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#ffffff26 45%,transparent 60%);transform:translateX(-100%);animation:sweep 6s ease-in-out infinite}
+@keyframes sweep{30%,100%{transform:translateX(100%)}}
+.mode .mi{position:absolute;left:14px;top:50%;width:36px;height:36px;margin-top:-18px;filter:drop-shadow(0 2px 4px #0005)}
+.mode b{font-size:18px;text-shadow:0 1px 2px #0006}.mode span{color:#ffffffcc!important}
+.m-rush{background:linear-gradient(135deg,#f59e0b,#ea580c 60%,#be185d)}
+.m-create{background:linear-gradient(135deg,#ec4899,#8b5cf6)}
+.m-gal{background:linear-gradient(135deg,#06b6d4,#3b82f6 70%,#4f46e5)}
+.m-card{background:linear-gradient(135deg,#8b5cf6,#4338ca)}
+.m-quiz{background:linear-gradient(135deg,#10b981,#0e7490)}
+.m-quiz .mi,.m-rush .mi{color:#fff6c4}
+.mode:disabled{filter:grayscale(.8);opacity:.6}
+.seg{border:1px solid #ffffff22}
+/* ===== tiers ===== */
+.tier{margin:10px max(10px,3vw) 0;padding:6px max(8px,1.4vw) 14px;border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%);border-top:1px solid color-mix(in srgb,var(--ac) 45%,transparent)}
+.tier h2{flex-wrap:wrap;font-family:"Noto Serif TC","Noto Sans TC",serif}
+.tier h2 small{font-family:"Noto Sans TC",sans-serif}
+.tier h2 .orb{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 30%,#fff,var(--ac) 38%,color-mix(in srgb,var(--ac) 40%,#000) 100%);box-shadow:0 0 16px var(--ac)}
+.tier h2 .zone{font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:700;color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);border-radius:999px;padding:1px 10px}
+.tier h2 .bar i{background:linear-gradient(90deg,var(--ac),#fff)}
+.tier h2 .cst{height:26px;width:90px;opacity:.8}
+.tile{background:linear-gradient(165deg,#ffffff12,#ffffff05);border:1px solid #ffffff1c;border-top:3px solid var(--ac);transition:transform .15s,box-shadow .2s;overflow:hidden}
+.tile:active{transform:scale(.96)}
+.tile svg{height:80px;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 70%,transparent))}
+.tile svg polygon{fill:color-mix(in srgb,var(--ac) 45%,#dbeafe);stroke:color-mix(in srgb,var(--ac) 45%,#dbeafe)}
+.tile.done{background:linear-gradient(165deg,color-mix(in srgb,var(--ac) 22%,transparent),#ffffff06);border-color:#ffd16688;border-top-color:var(--gold);box-shadow:0 0 18px #ffd16633}
+.tile.done svg{filter:drop-shadow(0 2px 6px #0007)}
+.tile .nb{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#3a2800;font-size:13px;display:grid;place-items:center;font-weight:900;box-shadow:0 0 10px #ffd16699}
+/* ===== play ===== */
+.stage{background:radial-gradient(80% 90% at 30% 20%,#1b2a6ecc,#0b1340dd);border:1px solid #8fd3ff33;box-shadow:inset 0 0 80px #000a,0 0 30px #4f8cff22}
+.goldb{background:linear-gradient(180deg,#ffe08a,#ffc23d);box-shadow:inset 0 1px 0 #fff8,0 4px 14px #ffb30044}
+.glass{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* ===== modal ===== */
+.card{border:1px solid transparent;background:linear-gradient(170deg,#1b2870,#101845) padding-box,linear-gradient(140deg,#8fd3ff88,#c084fc55,#ffd16688) border-box;position:relative}
+.card h3{font-family:"Noto Serif TC","Noto Sans TC",serif;background:linear-gradient(90deg,#fff,#ffe3a3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.say div{background:linear-gradient(160deg,#ffffff1c,#ffffff0c);border:1px solid #ffffff1c}
+.say div::before{content:"";position:absolute;left:-7px;top:16px;border:7px solid transparent;border-right-color:#ffffff22;border-left:0}
+/* ===== admin ===== */
+.admin-btn{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+#admBar{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,#be185d,#7c3aed);padding:4px 6px 4px 14px;border-radius:999px;font-weight:900;font-size:14px;box-shadow:0 4px 18px #be185d66}
+#admBar button{min-height:32px;padding:0 12px;font-size:13px;background:#ffffff26}
+.pindots{display:flex;gap:14px;justify-content:center;margin:12px 0}
+.pindots i{width:18px;height:18px;border-radius:50%;border:2px solid #8fd3ff;transition:background .1s}
+.pindots i.on{background:#8fd3ff;box-shadow:0 0 10px #8fd3ff}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.pinpad button{min-height:60px;font-size:24px;border-radius:18px;background:#ffffff14;border:1px solid #ffffff26}
+.pinpad button:active{background:#8fd3ff44}
+.shake{animation:shk .35s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.danger{color:#fecaca!important;border-color:#f8717166!important}
+.cbadge{font-style:normal;margin-left:6px;background:#f43f5e;color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
+.btnlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;color:#fff;text-decoration:none;font-weight:700}
+.gadm{flex-wrap:wrap}
+.gwrap{display:flex;flex-direction:column;gap:6px}
+.gadm{display:flex;gap:6px}.gadm button{flex:1;min-height:36px;padding:0 6px;font-size:13px}
+.ktile{position:relative}
+.ktile.feat{border-color:#ffd166;box-shadow:0 0 14px #ffd16644}
+.badge{position:absolute;right:8px;top:8px;font-style:normal;font-size:12px;font-weight:900;background:var(--gold);color:#3a2800;border-radius:999px;padding:0 8px}
+textarea.bk{width:100%;height:140px;font:13px/1.4 ui-monospace,monospace;background:#0008;color:#dbeafe;border:1px solid #8fd3ff55;border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){#neb{animation:none}}
+</style>
+<div id="neb"></div><canvas id="sky"></canvas>
+<div id="admBar" hidden>管理者模式<button id="admPanelBtn">管理面板</button><button id="admExitBtn">結束</button></div>
+<script>
+{
+// ================= 雲端設定 =================
+// 貼上 Google Apps Script「網頁應用程式」的網址（結尾是 /exec），玩家出題就會集中到你的試算表，由你審核。
+// 留空 = 作品只存在每台裝置自己的瀏覽器裡。
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbxxQ_ufOmpi3Oirb9r3Szc9Lu2Nzkw2fvgP1gb_HQGrbS3m0dj1M1eWpvkVeFABrAto/exec';
+// ============================================
+const CLOUD = /^https?:\/\/[^/]+\/.*/.test(CLOUD_URL) && !CLOUD_URL.startsWith('__');
+const LEVELS = [{"n": 1, "level": 1, "title": "魚", "kind": "fig", "ins": "用一整套七巧板拼出下面的「魚」。7 片都要用上，而且不能重疊。", "note": "兩片大三角形拼成魚身，平行四邊形是背鰭，剩下四片拼成分岔的魚尾。", "figs": [{"label": "", "pieces": [["L1", [[0.0, 0.0], [0.0, 2.0], [2.0, 2.0]]], ["L2", [[0.0, 2.0], [2.0, 2.0], [0.0, 4.0]]], ["P", [[0.0, 4.0], [1.0, 3.0], [2.0, 3.0], [1.0, 4.0]]], ["M", [[-1.0, 1.0], [-1.0, 3.0], [0.0, 2.0]]], ["Q", [[-2.0, 1.0], [-1.0, 1.0], [-1.0, 2.0], [-2.0, 2.0]]], ["S1", [[-2.0, 2.0], [-1.0, 2.0], [-2.0, 3.0]]], ["S2", [[-2.0, 1.0], [-1.0, 1.0], [-2.0, 0.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 2, "level": 1, "title": "帆船", "kind": "fig", "ins": "用一整套七巧板拼出下面的「帆船」。7 片都要用上，而且不能重疊。", "note": "兩片大三角形拼成主帆，中三角形是前面的小帆，剩下四片拼成船身。", "figs": [{"label": "", "pieces": [["S1", [[1.0, 1.0], [0.0, 1.0], [1.0, 0.0]]], ["Q", [[1.0, 0.0], [2.0, 0.0], [2.0, 1.0], [1.0, 1.0]]], ["P", [[2.0, 0.0], [3.0, 0.0], [4.0, 1.0], [3.0, 1.0]]], ["S2", [[2.0, 1.0], [2.0, 0.0], [3.0, 1.0]]], ["L1", [[2.0, 3.0], [2.0, 1.0], [4.0, 3.0]]], ["M", [[2.0, 3.0], [2.0, 5.0], [1.0, 4.0]]], ["L2", [[2.0, 3.0], [4.0, 3.0], [2.0, 5.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 3, "level": 1, "title": "小房子", "kind": "fig", "ins": "用一整套七巧板拼出下面的「小房子」。7 片都要用上，而且不能重疊。", "note": "屋頂用兩片大三角形；牆壁是一個正方形，要用剩下的五片拼出來。", "figs": [{"label": "", "pieces": [["L1", [[1.0, 0.0], [3.0, 0.0], [1.0, 2.0]]], ["L2", [[3.0, 2.0], [1.0, 2.0], [3.0, 0.0]]], ["S1", [[1.0, 2.0], [1.0, 3.0], [0.0, 2.0]]], ["Q", [[1.0, 2.0], [2.0, 2.0], [2.0, 3.0], [1.0, 3.0]]], ["S2", [[2.0, 2.0], [3.0, 2.0], [2.0, 3.0]]], ["P", [[4.0, 2.0], [3.0, 2.0], [2.0, 3.0], [3.0, 3.0]]], ["M", [[1.0, 3.0], [3.0, 3.0], [2.0, 4.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的下方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 4, "level": 1, "title": "火箭", "kind": "fig", "ins": "用一整套七巧板拼出下面的「火箭」。7 片都要用上，而且不能重疊。", "note": "兩邊的小尾翼是兩片小三角形。", "figs": [{"label": "", "pieces": [["L1", [[1.0, 0.0], [1.0, 2.0], [-1.0, 0.0]]], ["L2", [[1.0, 0.0], [3.0, 0.0], [1.0, 2.0]]], ["S1", [[0.0, 2.0], [0.0, 1.0], [1.0, 2.0]]], ["P", [[2.0, 1.0], [2.0, 2.0], [1.0, 3.0], [1.0, 2.0]]], ["Q", [[0.0, 2.0], [1.0, 2.0], [1.0, 3.0], [0.0, 3.0]]], ["S2", [[2.0, 3.0], [1.0, 3.0], [2.0, 2.0]]], ["M", [[0.0, 3.0], [2.0, 3.0], [1.0, 4.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的下方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 5, "level": 1, "title": "扛東西的人", "kind": "book", "ins": "用一整套七巧板拼出下面的「扛東西的人」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[0.8017, -0.4479], [1.5088, -1.155], [0.8017, -1.8621], [0.0946, -1.155]]], ["P", [[2.3982, -3.8985], [2.3982, -2.8985], [1.3982, -1.8985], [1.3982, -2.8985]]], ["M", [[1.0817, -1.5821], [3.0817, -1.5821], [2.0817, -2.5821]]], ["S1", [[1.994, -4.4943], [1.994, -3.4943], [2.994, -4.4943]]], ["L1", [[3.0817, -1.5821], [1.6675, -0.1679], [4.4959, -0.1679]]], ["S2", [[0.8372, -3.3375], [1.8372, -3.3375], [0.8372, -4.3375]]], ["L2", [[3.0817, -1.5821], [4.4959, -0.1679], [4.4959, -2.9963]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的上方右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 6, "level": 1, "title": "奔跑的人", "kind": "book", "ins": "用一整套七巧板拼出下面的「奔跑的人」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[3.121, -0.0432], [3.8281, -0.7503], [3.121, -1.4574], [2.4139, -0.7503]]], ["P", [[2.8032, -5.1895], [3.5103, -4.4824], [3.5103, -3.0682], [2.8032, -3.7753]]], ["M", [[4.5103, -2.8966], [4.5103, -4.8966], [3.5103, -3.8966]]], ["S1", [[5.2174, -4.8525], [4.5103, -5.5596], [4.5103, -4.1454]]], ["S2", [[3.3093, -5.6833], [2.3093, -5.6833], [3.3093, -4.6833]]], ["L1", [[3.5103, -3.0682], [1.5103, -3.0682], [3.5103, -1.0682]]], ["L2", [[4.9245, -2.4824], [3.5103, -3.8966], [3.5103, -1.0682]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 7, "level": 1, "title": "小狗", "kind": "book", "ins": "用一整套七巧板拼出下面的「小狗」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[4.0612, -0.8401], [4.0612, -1.8401], [3.0612, -1.8401], [3.0612, -0.8401]]], ["P", [[5.9551, -2.5472], [5.248, -3.2543], [3.8338, -3.2543], [4.5409, -2.5472]]], ["M", [[2.4196, -3.2543], [3.8338, -1.8401], [3.8338, -3.2543]]], ["S1", [[2.3935, -3.814], [3.1006, -4.5211], [1.6864, -4.5211]]], ["S2", [[0.9793, -2.3997], [-0.0207, -2.3997], [0.9793, -1.3997]]], ["L1", [[3.8338, -3.2543], [3.8338, -5.2543], [1.8338, -3.2543]]], ["L2", [[2.3935, -3.814], [0.9793, -5.2282], [0.9793, -2.3997]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的下方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 8, "level": 1, "title": "小船", "kind": "book", "ins": "用一整套七巧板拼出下面的「小船」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[2.5904, -1.9648], [2.5904, -2.9648], [1.5904, -2.9648], [1.5904, -1.9648]]], ["P", [[3.1032, -2.9648], [2.1032, -2.9648], [1.1032, -3.9648], [2.1032, -3.9648]]], ["M", [[4.9315, -3.9648], [3.5173, -5.379], [3.5173, -3.9648]]], ["S1", [[1.8833, -1.2577], [2.5904, -1.9648], [1.1762, -1.9648]]], ["S2", [[3.8103, -3.6719], [3.1032, -2.9648], [4.5174, -2.9648]]], ["L1", [[1.5173, -5.379], [0.1031, -3.9648], [2.9316, -3.9648]]], ["L2", [[3.5173, -5.379], [1.5173, -5.379], [3.5173, -3.379]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的下方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 9, "level": 1, "title": "兔子", "kind": "book", "ins": "用一整套七巧板拼出下面的「兔子」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[1.9151, -3.4377], [2.6222, -4.1448], [1.9151, -4.8519], [1.208, -4.1448]]], ["P", [[4.7326, -5.559], [4.0255, -6.2661], [2.6113, -6.2661], [3.3184, -5.559]]], ["M", [[4.0365, -3.559], [4.0365, -5.559], [3.0365, -4.559]]], ["S1", [[2.0365, -1.7306], [2.0365, -0.7306], [3.0365, -1.7306]]], ["S2", [[2.0365, -2.7306], [2.0365, -1.7306], [3.0365, -2.7306]]], ["L1", [[2.6222, -4.1448], [4.0364, -5.559], [1.208, -5.559]]], ["L2", [[4.4507, -3.1448], [3.0365, -4.559], [3.0365, -1.7306]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 10, "level": 2, "title": "戴帽子的女士", "kind": "book", "ins": "用一整套七巧板拼出下面的「戴帽子的女士」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[2.0792, -0.4406], [3.0792, -0.4406], [3.0792, -1.4406], [2.0792, -1.4406]]], ["P", [[3.6814, -4.4405], [3.6814, -3.4405], [2.6814, -2.4405], [2.6814, -3.4405]]], ["M", [[2.6814, -1.4405], [2.6814, -3.4405], [1.6814, -2.4405]]], ["S1", [[3.0792, -1.4406], [3.0792, -0.4406], [4.0792, -1.4406]]], ["S2", [[0.9743, -3.1476], [1.6814, -2.4405], [1.6814, -3.8548]]], ["L1", [[3.0956, -3.8548], [4.5098, -5.269], [1.6814, -5.269]]], ["L2", [[3.0956, -3.8548], [1.6814, -5.269], [1.6814, -2.4405]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的下方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 11, "level": 2, "title": "天鵝", "kind": "book", "ins": "用一整套七巧板拼出下面的「天鵝」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[1.8001, -1.8577], [2.5072, -2.5648], [1.8001, -3.2719], [1.093, -2.5648]]], ["P", [[1.8001, -0.4434], [2.5072, -1.1505], [2.5072, -2.5648], [1.8001, -1.8577]]], ["M", [[2.093, -2.979], [2.093, -4.979], [1.093, -3.979]]], ["S1", [[1.8001, -1.4434], [0.8001, -1.4434], [1.8001, -0.4434]]], ["S2", [[1.8001, -3.2719], [1.093, -3.979], [1.093, -2.5648]]], ["L1", [[3.5072, -4.3932], [2.093, -2.979], [4.9214, -2.979]]], ["L2", [[2.093, -4.979], [2.093, -2.979], [4.093, -4.979]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的下方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 12, "level": 2, "title": "山羊", "kind": "book", "ins": "用一整套七巧板拼出下面的「山羊」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[1.7738, -1.8459], [2.4809, -2.553], [1.7738, -3.2601], [1.0667, -2.553]]], ["P", [[2.7738, -0.8459], [1.7738, -0.8459], [0.7738, -1.8459], [1.7738, -1.8459]]], ["M", [[1.7738, -1.8459], [0.3596, -3.2601], [0.3596, -1.8459]]], ["S1", [[5.188, -2.6813], [4.4809, -3.3884], [4.4809, -1.9742]]], ["S2", [[1.9226, -3.9672], [2.9226, -3.9672], [1.9226, -4.9672]]], ["L1", [[2.4809, -2.553], [3.8952, -3.9672], [1.0667, -3.9672]]], ["L2", [[4.4809, -2.553], [4.4809, -4.553], [2.4809, -2.553]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 13, "level": 2, "title": "狐狸", "kind": "book", "ins": "用一整套七巧板拼出下面的「狐狸」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[0.2408, -1.932], [1.2408, -1.932], [1.2408, -2.932], [0.2408, -2.932]]], ["P", [[4.2408, -2.9319], [5.2408, -2.9319], [6.2408, -1.9319], [5.2408, -1.9319]]], ["M", [[3.2408, -3.9319], [1.2408, -3.9319], [2.2408, -2.9319]]], ["S1", [[4.2408, -4.1629], [4.2408, -3.1629], [5.2408, -4.1629]]], ["S2", [[1.2408, -4.9319], [0.2408, -4.9319], [1.2408, -3.9319]]], ["L1", [[1.2408, -1.9319], [3.2408, -1.9319], [1.2408, -3.9319]]], ["L2", [[4.2408, -2.9319], [4.2408, -4.9319], [2.2408, -2.9319]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 14, "level": 2, "title": "鵝", "kind": "book", "ins": "用一整套七巧板拼出下面的「鵝」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[4.2791, -1.7305], [5.2791, -1.7305], [5.2791, -2.7305], [4.2791, -2.7305]]], ["P", [[0.2791, -1.7305], [1.2791, -1.7305], [2.2791, -2.7305], [1.2791, -2.7305]]], ["M", [[2.2473, -3.6987], [3.6615, -5.1129], [2.2473, -5.1129]]], ["S1", [[3.9862, -4.0234], [4.6934, -4.7305], [3.2791, -4.7305]]], ["S2", [[4.9862, -1.0234], [5.6933, -1.7305], [4.2791, -1.7305]]], ["L1", [[3.2791, -2.7305], [3.2791, -4.7305], [1.2791, -2.7305]]], ["L2", [[3.2791, -2.7305], [5.2791, -2.7305], [3.2791, -4.7305]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 15, "level": 2, "title": "烏鴉", "kind": "book", "ins": "用一整套七巧板拼出下面的「烏鴉」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[5.2505, -1.1376], [5.9576, -1.8447], [5.2505, -2.5518], [4.5434, -1.8447]]], ["P", [[2.4221, -3.966], [1.4221, -3.966], [0.4221, -4.966], [1.4221, -4.966]]], ["M", [[1.0079, -3.966], [2.4221, -2.5518], [2.4221, -3.966]]], ["S1", [[5.9576, -1.8447], [6.6647, -2.5518], [5.2505, -2.5518]]], ["S2", [[2.4221, -4.5518], [3.1292, -5.2589], [1.715, -5.2589]]], ["L1", [[3.8363, -1.1376], [5.2505, -2.5518], [2.4221, -2.5518]]], ["L2", [[2.4221, -2.5518], [4.4221, -2.5518], [2.4221, -4.5518]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的上方。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 16, "level": 2, "title": "雙峰鳥", "kind": "book", "ins": "用一整套七巧板拼出下面的「雙峰鳥」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[1.2386, -0.8635], [1.9457, -1.5706], [1.2386, -2.2777], [0.5315, -1.5706]]], ["P", [[5.1884, -3.9849], [4.4812, -3.2777], [3.067, -3.2777], [3.7741, -3.9849]]], ["M", [[5.067, -3.2777], [3.067, -3.2777], [4.067, -2.2777]]], ["S1", [[1.2386, -2.2777], [0.5315, -2.9849], [0.5315, -1.5706]]], ["S2", [[2.6528, -3.692], [3.3599, -4.3991], [1.9457, -4.3991]]], ["L1", [[4.067, -2.2777], [2.6528, -3.692], [2.6528, -0.8635]]], ["L2", [[1.2386, -2.2777], [2.6528, -0.8635], [2.6528, -3.692]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 17, "level": 2, "title": "旗手", "kind": "book", "ins": "用一整套七巧板拼出下面的「旗手」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[3.3361, -1.7285], [4.0432, -2.4356], [3.3361, -3.1427], [2.629, -2.4356]]], ["P", [[0.629, -3.4356], [1.629, -3.4356], [2.629, -2.4356], [1.629, -2.4356]]], ["M", [[2.629, -0.4356], [2.629, -2.4356], [1.629, -1.4356]]], ["S1", [[3.3361, -1.7285], [4.0432, -1.0214], [4.0432, -2.4356]]], ["S2", [[4.0432, -2.0214], [4.0432, -1.0214], [5.0432, -2.0214]]], ["L1", [[4.0432, -3.8498], [2.629, -5.264], [2.629, -2.4356]]], ["L2", [[2.629, -0.4356], [4.629, -0.4356], [2.629, -2.4356]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 18, "level": 2, "title": "飛鳥", "kind": "book", "ins": "用一整套七巧板拼出下面的「飛鳥」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[3.4437, -2.764], [3.4437, -3.764], [2.4437, -3.764], [2.4437, -2.764]]], ["P", [[3.4437, -1.3498], [4.1508, -2.0569], [4.1508, -3.4711], [3.4437, -2.764]]], ["M", [[2.4437, -4.1783], [1.0295, -2.764], [2.4437, -2.764]]], ["S1", [[2.4437, -3.764], [3.4437, -3.764], [2.4437, -4.764]]], ["S2", [[4.1508, -2.0569], [3.4437, -1.3498], [4.8579, -1.3498]]], ["L1", [[3.4437, -4.764], [3.4437, -2.764], [5.4437, -4.764]]], ["L2", [[1.4437, -2.764], [1.4437, -0.764], [3.4437, -2.764]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 19, "level": 2, "title": "舞者", "kind": "book", "ins": "用一整套七巧板拼出下面的「舞者」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[4.2993, -0.2343], [4.6481, -1.1716], [3.7109, -1.5203], [3.3621, -0.5831]]], ["P", [[3.4391, -2.8178], [3.023, -3.7271], [1.6976, -4.2203], [2.1137, -3.311]]], ["M", [[0.7883, -3.8042], [0.0908, -1.9297], [1.3768, -2.5182]]], ["S1", [[3.3718, -4.6643], [2.4345, -5.0131], [3.023, -3.7271]]], ["S2", [[0.0908, -1.9297], [0.5069, -1.0204], [1.0001, -2.3458]]], ["L1", [[2.5299, -2.4017], [0.7113, -1.5695], [3.3621, -0.5831]]], ["L2", [[1.6205, -1.9856], [3.4391, -2.8178], [0.7883, -3.8042]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 20, "level": 3, "title": "駱駝", "kind": "book", "ins": "用一整套七巧板拼出下面的「駱駝」。7 片都要用上，而且不能重疊。", "note": "書上的解答頁沒有附這一題，這是依照圖形推出來的拼法。", "figs": [{"label": "", "pieces": [["S1", [[-0.7071, 0.7071], [0.7071, 0.7071], [0.0, -0.0]]], ["P", [[0.0, -0.0], [0.7071, 0.7071], [0.7071, -0.7071], [0.0, -1.4142]]], ["Q", [[0.7071, -0.7071], [1.4142, -0.0], [2.1213, -0.7071], [1.4142, -1.4142]]], ["S2", [[0.0, -1.4142], [0.7071, -0.7071], [0.7071, -2.1213]]], ["L1", [[0.7071, -0.7071], [0.7071, -3.5355], [2.1213, -2.1213]]], ["M", [[1.4142, -1.4142], [3.4142, -1.4142], [2.4142, -0.4142]]], ["L2", [[3.4142, -1.4142], [1.4142, -1.4142], [3.4142, -3.4142]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的下方右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 21, "level": 3, "title": "城門", "kind": "book", "ins": "用一整套七巧板拼出下面的「城門」。7 片都要用上，而且不能重疊。", "note": "外框是 3×3 的正方形（以正方形那一片為 1 格），中間下方少了一格門洞。", "figs": [{"label": "", "pieces": [["Q", [[2.5383, -2.4594], [3.5383, -2.4594], [3.5383, -3.4594], [2.5383, -3.4594]]], ["P", [[1.5383, -1.4594], [1.5383, -2.4594], [0.5383, -3.4594], [0.5383, -2.4594]]], ["M", [[0.5383, -2.4594], [0.5383, -0.4594], [1.5383, -1.4594]]], ["S1", [[1.5383, -3.4594], [0.5383, -3.4594], [1.5383, -2.4594]]], ["S2", [[1.5383, -0.4594], [1.5383, -1.4594], [0.5383, -0.4594]]], ["L1", [[3.5383, -2.4594], [1.5383, -2.4594], [3.5383, -0.4594]]], ["L2", [[1.5383, -0.4594], [3.5383, -0.4594], [1.5383, -2.4594]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的上方右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 22, "level": 3, "title": "缺口方塊", "kind": "book", "ins": "用一整套七巧板拼出下面的「缺口方塊」。7 片都要用上，而且不能重疊。", "note": "這是七巧板的古典名題之一，解答依照書上的拼法。", "figs": [{"label": "", "pieces": [["Q", [[1.4083, -0.44], [2.4083, -0.44], [2.4083, -1.44], [1.4083, -1.44]]], ["P", [[1.4083, -2.44], [1.4083, -1.44], [0.4083, -0.44], [0.4083, -1.44]]], ["M", [[0.4083, -3.44], [0.4083, -1.44], [1.4083, -2.44]]], ["S1", [[2.4083, -0.44], [3.4083, -0.44], [2.4083, -1.44]]], ["S2", [[1.4083, -0.44], [1.4083, -1.44], [0.4083, -0.44]]], ["L1", [[1.4083, -3.44], [1.4083, -1.44], [3.4083, -3.44]]], ["L2", [[3.4083, -1.44], [3.4083, -3.44], [1.4083, -1.44]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的下方右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 23, "level": 3, "title": "房子", "kind": "book", "ins": "用一整套七巧板拼出下面的「房子」。7 片都要用上，而且不能重疊。", "note": "這一題只出現在書上的解答頁，題目頁沒有，這裡把它當作新題目。", "figs": [{"label": "", "pieces": [["Q", [[0.8114, -1.5009], [1.8114, -1.5009], [1.8114, -2.5009], [0.8114, -2.5009]]], ["P", [[2.8114, -0.5009], [1.8114, -0.5009], [0.8114, -1.5009], [1.8114, -1.5009]]], ["M", [[3.8114, -1.5009], [1.8114, -1.5009], [2.8114, -0.5009]]], ["S1", [[1.8114, -3.5009], [0.8114, -3.5009], [1.8114, -2.5009]]], ["S2", [[0.8114, -2.5009], [1.8114, -2.5009], [0.8114, -3.5009]]], ["L1", [[3.8114, -3.5009], [1.8114, -3.5009], [3.8114, -1.5009]]], ["L2", [[1.8114, -1.5009], [3.8114, -1.5009], [1.8114, -3.5009]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的下方右邊。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 24, "level": 3, "title": "三角形", "kind": "convex", "ins": "下面是一個三角形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["Q", [[0, -4], [1, -4], [1, -3], [0, -3]]], ["S1", [[1, -4], [2, -4], [1, -3]]], ["M", [[1, -3], [2, -4], [2, -2]]], ["P", [[0, -3], [1, -3], [2, -2], [1, -2]]], ["S2", [[0, -3], [1, -2], [0, -2]]], ["L1", [[0, -2], [0, 0], [2, -2]]], ["L2", [[2, -4], [4, -4], [2, -2]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 25, "level": 3, "title": "正方形", "kind": "convex", "ins": "下面是一個正方形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[-1.4142, 1.4142], [-2.8284, 0.0], [0.0, 0.0]]], ["L2", [[-1.4142, 1.4142], [0.0, 0.0], [0.0, 2.8284]]], ["S1", [[-2.1213, 0.7071], [-2.8284, 1.4142], [-2.8284, 0.0]]], ["Q", [[-2.1213, 0.7071], [-1.4142, 1.4142], [-2.1213, 2.1213], [-2.8284, 1.4142]]], ["S2", [[-1.4142, 1.4142], [-0.7071, 2.1213], [-2.1213, 2.1213]]], ["P", [[0.0, 2.8284], [-0.7071, 2.1213], [-2.1213, 2.1213], [-1.4142, 2.8284]]], ["M", [[-2.8284, 1.4142], [-1.4142, 2.8284], [-2.8284, 2.8284]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的下方右邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 26, "level": 3, "title": "長方形", "kind": "convex", "ins": "下面是一個長方形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]]], ["L2", [[2.0, 2.0], [0.0, 2.0], [2.0, 0.0]]], ["M", [[2.0, 0.0], [4.0, 0.0], [3.0, 1.0]]], ["S1", [[2.0, 1.0], [2.0, 0.0], [3.0, 1.0]]], ["P", [[4.0, 0.0], [4.0, 1.0], [3.0, 2.0], [3.0, 1.0]]], ["Q", [[2.0, 1.0], [3.0, 1.0], [3.0, 2.0], [2.0, 2.0]]], ["S2", [[4.0, 2.0], [3.0, 2.0], [4.0, 1.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的左邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 27, "level": 3, "title": "平行四邊形", "kind": "convex", "ins": "下面是一個平行四邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[0.0, 2.0], [-2.0, 2.0], [0.0, 0.0]]], ["M", [[0.0, 0.0], [2.0, 0.0], [1.0, 1.0]]], ["S1", [[0.0, 1.0], [0.0, 0.0], [1.0, 1.0]]], ["P", [[2.0, 0.0], [2.0, 1.0], [1.0, 2.0], [1.0, 1.0]]], ["L2", [[2.0, 0.0], [4.0, 0.0], [2.0, 2.0]]], ["Q", [[0.0, 1.0], [1.0, 1.0], [1.0, 2.0], [0.0, 2.0]]], ["S2", [[2.0, 2.0], [1.0, 2.0], [2.0, 1.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 28, "level": 3, "title": "斜放的平行四邊形", "kind": "book", "ins": "用一整套七巧板拼出下面的「斜放的平行四邊形」。7 片都要用上，而且不能重疊。", "note": "它其實就是凸多邊形裡的那個平行四邊形，只是轉了一個角度放。", "figs": [{"label": "", "pieces": [["Q", [[2.6859, -2.0509], [3.1404, -2.9416], [2.2496, -3.3962], [1.7951, -2.5054]]], ["P", [[4.4856, -3.3779], [4.0311, -2.4871], [2.6859, -2.0509], [3.1404, -2.9416]]], ["M", [[4.4856, -3.3779], [2.7042, -4.2869], [3.1404, -2.9416]]], ["S1", [[3.5766, -1.5964], [4.0311, -2.4871], [2.6859, -2.0509]]], ["S2", [[2.2496, -3.3962], [3.1404, -2.9416], [2.7042, -4.2869]]], ["L1", [[3.5766, -1.5964], [5.3581, -0.6874], [4.4856, -3.3779]]], ["L2", [[2.7042, -4.2869], [0.9227, -5.1959], [1.7951, -2.5054]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的中間。", "大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。"]}, {"n": 29, "level": 4, "title": "直角梯形（甲）", "kind": "convex", "ins": "下面是一個直角梯形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]]], ["L2", [[2.0, 2.0], [0.0, 2.0], [2.0, 0.0]]], ["M", [[2.0, 0.0], [4.0, 0.0], [3.0, 1.0]]], ["S1", [[2.0, 1.0], [2.0, 0.0], [3.0, 1.0]]], ["P", [[4.0, 0.0], [4.0, 1.0], [3.0, 2.0], [3.0, 1.0]]], ["S2", [[4.0, 0.0], [5.0, 0.0], [4.0, 1.0]]], ["Q", [[2.0, 1.0], [3.0, 1.0], [3.0, 2.0], [2.0, 2.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的左邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 30, "level": 4, "title": "直角梯形（乙）", "kind": "convex", "ins": "下面是一個直角梯形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["M", [[0.0, 1.4142], [-1.4142, 0.0], [0.0, 0.0]]], ["S1", [[0.7071, 0.7071], [0.0, 1.4142], [0.0, 0.0]]], ["Q", [[0.7071, 0.7071], [1.4142, 1.4142], [0.7071, 2.1213], [0.0, 1.4142]]], ["L1", [[1.4142, 1.4142], [2.8284, 2.8284], [0.0, 2.8284]]], ["L2", [[0.0, 1.4142], [-1.4142, 2.8284], [-1.4142, 0.0]]], ["S2", [[0.0, 1.4142], [0.7071, 2.1213], [-0.7071, 2.1213]]], ["P", [[0.7071, 2.1213], [0.0, 2.8284], [-1.4142, 2.8284], [-0.7071, 2.1213]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的上方。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 31, "level": 4, "title": "等腰梯形", "kind": "convex", "ins": "下面是一個等腰梯形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[2.0, 0.0], [2.0, 2.0], [0.0, 0.0]]], ["M", [[2.0, 0.0], [4.0, 0.0], [3.0, 1.0]]], ["S1", [[2.0, 1.0], [2.0, 0.0], [3.0, 1.0]]], ["P", [[4.0, 0.0], [4.0, 1.0], [3.0, 2.0], [3.0, 1.0]]], ["L2", [[4.0, 0.0], [6.0, 0.0], [4.0, 2.0]]], ["Q", [[2.0, 1.0], [3.0, 1.0], [3.0, 2.0], [2.0, 2.0]]], ["S2", [[4.0, 2.0], [3.0, 2.0], [4.0, 1.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的下方。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 32, "level": 4, "title": "五邊形（甲）", "kind": "convex", "ins": "下面是一個五邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[-1.4142, 1.4142], [-2.8284, 0.0], [0.0, 0.0]]], ["M", [[0.0, 0.0], [1.4142, 1.4142], [0.0, 1.4142]]], ["S1", [[-0.7071, 0.7071], [0.0, 0.0], [0.0, 1.4142]]], ["P", [[2.1213, 2.1213], [1.4142, 1.4142], [0.0, 1.4142], [0.7071, 2.1213]]], ["L2", [[-0.7071, 0.7071], [0.7071, 2.1213], [-2.1213, 2.1213]]], ["S2", [[-2.1213, 0.7071], [-2.8284, 1.4142], [-2.8284, 0.0]]], ["Q", [[-2.1213, 0.7071], [-1.4142, 1.4142], [-2.1213, 2.1213], [-2.8284, 1.4142]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的左邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 33, "level": 4, "title": "五邊形（乙）", "kind": "convex", "ins": "下面是一個五邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["M", [[0.0, 0.0], [2.0, 0.0], [1.0, 1.0]]], ["S1", [[0.0, 1.0], [0.0, 0.0], [1.0, 1.0]]], ["P", [[3.0, 0.0], [2.0, 0.0], [1.0, 1.0], [2.0, 1.0]]], ["S2", [[3.0, 1.0], [2.0, 1.0], [3.0, 0.0]]], ["Q", [[3.0, 0.0], [4.0, 0.0], [4.0, 1.0], [3.0, 1.0]]], ["L1", [[2.0, 1.0], [2.0, 3.0], [0.0, 1.0]]], ["L2", [[2.0, 1.0], [4.0, 1.0], [2.0, 3.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 34, "level": 5, "title": "六邊形（甲）", "kind": "convex", "ins": "下面是一個凸六邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[0.0, 2.0], [-2.0, 2.0], [0.0, 0.0]]], ["L2", [[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]]], ["S1", [[2.0, 1.0], [1.0, 1.0], [2.0, 0.0]]], ["P", [[2.0, 1.0], [1.0, 1.0], [0.0, 2.0], [1.0, 2.0]]], ["Q", [[-2.0, 2.0], [-1.0, 2.0], [-1.0, 3.0], [-2.0, 3.0]]], ["M", [[-1.0, 2.0], [1.0, 2.0], [0.0, 3.0]]], ["S2", [[-1.0, 3.0], [-1.0, 2.0], [0.0, 3.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，錯開來變成一個平行四邊形，它在圖形的下方。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 35, "level": 5, "title": "六邊形（乙）", "kind": "convex", "ins": "下面是一個凸六邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["M", [[0.0, 0.0], [0.0, 2.0], [-1.0, 1.0]]], ["L1", [[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]]], ["L2", [[2.0, 2.0], [0.0, 2.0], [2.0, 0.0]]], ["S1", [[-1.0, 2.0], [-1.0, 1.0], [0.0, 2.0]]], ["Q", [[-1.0, 2.0], [0.0, 2.0], [0.0, 3.0], [-1.0, 3.0]]], ["S2", [[0.0, 2.0], [1.0, 2.0], [0.0, 3.0]]], ["P", [[2.0, 2.0], [1.0, 2.0], [0.0, 3.0], [1.0, 3.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的下方右邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 36, "level": 5, "title": "六邊形（丙）", "kind": "convex", "ins": "下面是一個凸六邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["L1", [[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]]], ["L2", [[2.0, 2.0], [0.0, 2.0], [2.0, 0.0]]], ["S1", [[2.0, 0.0], [3.0, 0.0], [2.0, 1.0]]], ["S2", [[3.0, 1.0], [2.0, 1.0], [3.0, 0.0]]], ["Q", [[2.0, 1.0], [3.0, 1.0], [3.0, 2.0], [2.0, 2.0]]], ["M", [[0.0, 2.0], [2.0, 2.0], [1.0, 3.0]]], ["P", [[3.0, 2.0], [2.0, 2.0], [1.0, 3.0], [2.0, 3.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的下方左邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 37, "level": 5, "title": "六邊形（丁）", "kind": "convex", "ins": "下面是一個凸六邊形。用一整套七巧板把它拼出來，7 片都要用上，而且不能重疊。", "note": "1942 年有兩位數學家證明：用一整套七巧板能拼出的「凸多邊形」只有 13 種——1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這一題就是其中之一。", "figs": [{"label": "", "pieces": [["M", [[0.0, 0.0], [0.0, 2.0], [-1.0, 1.0]]], ["L1", [[0.0, 0.0], [2.0, 0.0], [0.0, 2.0]]], ["L2", [[2.0, 2.0], [0.0, 2.0], [2.0, 0.0]]], ["Q", [[2.0, 0.0], [3.0, 0.0], [3.0, 1.0], [2.0, 1.0]]], ["S1", [[3.0, 1.0], [3.0, 0.0], [4.0, 1.0]]], ["S2", [[2.0, 1.0], [3.0, 1.0], [2.0, 2.0]]], ["P", [[4.0, 1.0], [3.0, 1.0], [2.0, 2.0], [3.0, 2.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"n": 38, "level": 5, "title": "七巧板悖論：魚", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "兩條魚的身體都是用同樣的 5 片拼成（面積都是 6 格），差別在大三角形的擺法：甲的兩片大三角形是「直角朝外」立著放，乙的是斜著放。擺法一變，身體的輪廓就跟著變，所以乙看起來胖了一圈，其實一點也沒有變大。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, 2.0], [2.0, -0.0], [0.0, -0.0]]], ["L2", [[0.0, -0.0], [2.0, -0.0], [0.0, -2.0]]], ["Q", [[-1.4142, -0.0], [-0.7071, 0.7071], [0.0, -0.0], [-0.7071, -0.7071]]], ["S1", [[0.0, -0.0], [-0.7071, 0.7071], [0.0, 1.4142]]], ["S2", [[0.0, -0.0], [-0.7071, -0.7071], [0.0, -1.4142]]], ["M", [[-2.4142, 1.0], [-2.4142, -1.0], [-1.4142, -0.0]]], ["P", [[-0.7, -0.7142], [-1.7, -0.7142], [-2.7, -1.7142], [-1.7, -1.7142]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, 1.4142], [0.0, -1.4142], [-1.4142, -0.0]]], ["L2", [[0.0, 0.7071], [0.0, -2.1213], [1.4142, -0.7071]]], ["Q", [[0.0, 0.7071], [0.7071, 1.4142], [1.4142, 0.7071], [0.7071, -0.0]]], ["S1", [[0.7071, -0.0], [1.4142, 0.7071], [1.4142, -0.7071]]], ["S2", [[0.0, 0.7071], [0.7071, 1.4142], [0.0, 2.1213]]], ["M", [[-2.4142, 1.0], [-2.4142, -1.0], [-1.4142, -0.0]]], ["P", [[-0.7, -0.7142], [-1.7, -0.7142], [-2.7, -1.7142], [-1.7, -1.7142]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的右邊。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 39, "level": 5, "title": "七巧板悖論：皇冠", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "乙的中間有一個小三角形洞（¼ 格）。可是乙下面那三片的擺法不同，讓乙的底部比甲寬一點、也低一點點，左下和右下各多出一個極小的角，合起來剛好 ¼ 格。洞的面積其實是「搬」到底部去了。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [0.0, -2.8284], [1.4142, -1.4142]]], ["L2", [[2.8284, -0.0], [2.8284, -2.8284], [1.4142, -1.4142]]], ["Q", [[1.4142, -1.4142], [0.7071, -0.7071], [1.4142, -0.0], [2.1213, -0.7071]]], ["M", [[0.4142, 0.03], [2.4142, 0.03], [1.4142, 1.03]]], ["S1", [[0.7071, -2.1213], [1.4142, -1.4142], [2.1213, -2.1213]]], ["S2", [[0.0, -2.8284], [0.7071, -2.1213], [1.4142, -2.8284]]], ["P", [[0.7071, -2.1213], [2.1213, -2.1213], [2.8284, -2.8284], [1.4142, -2.8284]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, -0.0], [0.0, -2.8284], [1.4142, -1.4142]]], ["L2", [[2.8284, -0.0], [2.8284, -2.8284], [1.4142, -1.4142]]], ["Q", [[1.4142, -1.4142], [0.7071, -0.7071], [1.4142, -0.0], [2.1213, -0.7071]]], ["M", [[0.4142, 0.03], [2.4142, 0.03], [1.4142, 1.03]]], ["P", [[0.9142, -1.9142], [1.9142, -1.9142], [0.9142, -2.9142], [-0.0858, -2.9142]]], ["S1", [[1.9142, -2.9142], [1.9142, -1.9142], [0.9142, -2.9142]]], ["S2", [[1.9142, -2.9142], [1.9142, -1.9142], [2.9142, -2.9142]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的下方。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 40, "level": 5, "title": "七巧板悖論：伸手的房子", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "乙的手臂和身體之間有一道空隙，甲沒有。秘密在下半身：甲的兩片大三角形斜著放，讓甲的底邊變成大約 2.83 格寬（乙只有 2 格），變寬多出來的面積，剛好就是乙那道空隙。", "figs": [{"label": "甲", "pieces": [["M", [[0.0, -0.0], [2.0, -0.0], [1.0, 1.0]]], ["S1", [[0.0, -0.0], [1.0, -0.0], [1.0, -1.0]]], ["Q", [[1.0, -0.0], [2.0, -0.0], [2.0, -1.0], [1.0, -1.0]]], ["S2", [[1.0, -1.0], [2.0, -1.0], [2.0, -2.0]]], ["L1", [[0.0, -0.0], [0.0, -2.8284], [1.4142, -1.4142]]], ["L2", [[0.0, -2.8284], [2.8284, -2.8284], [1.4142, -1.4142]]], ["P", [[2.0, -1.0], [3.0, -2.0], [3.0, -3.0], [2.0, -2.0]]]]}, {"label": "乙", "pieces": [["M", [[0.0, -0.0], [2.0, -0.0], [1.0, 1.0]]], ["L1", [[0.0, -0.0], [2.0, -0.0], [0.0, -2.0]]], ["L2", [[2.0, -0.0], [2.0, -2.0], [0.0, -2.0]]], ["S1", [[0.0, -2.0], [1.0, -2.0], [0.0, -3.0]]], ["S2", [[1.0, -2.0], [1.0, -3.0], [0.0, -3.0]]], ["Q", [[1.0, -2.0], [2.0, -2.0], [2.0, -3.0], [1.0, -3.0]]], ["P", [[2.0, -1.0], [3.0, -2.0], [3.0, -3.0], [2.0, -2.0]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的下方左邊。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 41, "level": 5, "title": "七巧板悖論：缺口房子", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "兩間房子的缺口大小不一樣，乙的缺口比較大，看起來像少了一塊。其實甲右邊那片大三角形是斜著立的，乙是直角朝下放的，牆的形狀不同，缺口自然就不同，用的仍是同一套七巧板。", "figs": [{"label": "甲", "pieces": [["S1", [[0.0, 1.0], [0.0, -0.0], [1.0, -0.0]]], ["P", [[0.0, 1.0], [1.0, 1.0], [2.0, -0.0], [1.0, -0.0]]], ["Q", [[0.0, -0.0], [1.0, -0.0], [1.0, -1.0], [0.0, -1.0]]], ["S2", [[1.0, -0.0], [2.0, -0.0], [1.0, -1.0]]], ["M", [[1.0, -1.0], [3.0, -1.0], [2.0, -0.0]]], ["L1", [[3.0, -1.0], [3.0, 1.8284], [1.5858, 0.4142]]], ["L2", [[-0.6564, 1.0], [2.172, 1.0], [0.7578, 2.4142]]]]}, {"label": "乙", "pieces": [["Q", [[0.0, -0.0], [1.0, -0.0], [1.0, -1.0], [0.0, -1.0]]], ["M", [[0.0, -0.0], [2.0, -0.0], [1.0, 1.0]]], ["S1", [[0.0, 1.0], [0.0, -0.0], [1.0, 1.0]]], ["S2", [[1.0, -0.0], [2.0, -0.0], [1.0, -1.0]]], ["L1", [[3.0, -1.0], [3.0, 1.0], [1.0, -1.0]]], ["P", [[2.0, -0.0], [3.0, 1.0], [3.0, 2.0], [2.0, 1.0]]], ["L2", [[-0.8284, 1.0], [2.0, 1.0], [0.5858, 2.4142]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的右邊。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 42, "level": 5, "title": "七巧板悖論：有腳的三角形", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "甲多了一隻「腳」（半格大的小三角形），看起來比乙多一塊。但甲左邊那片大三角形是直角朝下放的，底邊比右半邊高了一點點，三角形底部少了一條細細的長條，面積剛好半格，就是那隻腳。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [-2.0, -0.0], [0.0, 2.0]]], ["P", [[0.0, 2.0], [0.7071, 1.2929], [0.7071, -0.1213], [0.0, 0.5858]]], ["S1", [[0.0, 0.5858], [0.0, -0.8284], [0.7071, -0.1213]]], ["M", [[0.7071, 1.2929], [2.1213, 1.2929], [0.7071, -0.1213]]], ["L2", [[0.7071, -0.1213], [3.5355, -0.1213], [2.1213, 1.2929]]], ["S2", [[0.7071, 1.2929], [2.1213, 1.2929], [1.4142, 2.0]]], ["Q", [[0.7071, 1.2929], [1.4142, 2.0], [0.7071, 2.7071], [0.0, 2.0]]]]}, {"label": "乙", "pieces": [["L1", [[-2.8284, -2.8284], [0.0, -2.8284], [-1.4142, -1.4142]]], ["L2", [[0.0, -2.8284], [2.8284, -2.8284], [1.4142, -1.4142]]], ["Q", [[-0.7071, -2.1213], [0.0, -1.4142], [0.7071, -2.1213], [0.0, -2.8284]]], ["S1", [[-1.4142, -1.4142], [0.0, -1.4142], [-0.7071, -2.1213]]], ["M", [[-1.4142, -1.4142], [0.0, -1.4142], [0.0, -0.0]]], ["P", [[0.0, -0.0], [0.7071, -0.7071], [0.7071, -2.1213], [0.0, -1.4142]]], ["S2", [[0.7071, -0.7071], [1.4142, -1.4142], [0.7071, -2.1213]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的下方。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 43, "level": 5, "title": "七巧板悖論：碗", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "乙的碗口中間有一個小缺口，看起來少了一塊。可是乙中間的正方形是正放的（甲是斜放的），旁邊兩片小三角形也跟著改變擺法，讓乙的碗整體比甲寬了一點點，缺口的面積就被「撐」到兩邊去了。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [2.8284, -0.0], [1.4142, -1.4142]]], ["L2", [[2.8284, -0.0], [5.6569, -0.0], [4.2426, -1.4142]]], ["Q", [[2.1213, -0.7071], [2.8284, -0.0], [3.5355, -0.7071], [2.8284, -1.4142]]], ["S1", [[1.4142, -1.4142], [2.1213, -0.7071], [2.8284, -1.4142]]], ["S2", [[2.8284, -1.4142], [3.5355, -0.7071], [4.2426, -1.4142]]], ["M", [[2.3284, -2.4142], [4.3284, -2.4142], [3.3284, -1.4142]]], ["P", [[2.3284, -1.4142], [3.3284, -1.4142], [2.3284, -2.4142], [1.3284, -2.4142]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, -0.0], [2.8284, -0.0], [1.4142, -1.4142]]], ["S1", [[2.4142, -1.4142], [2.4142, -0.4142], [1.4142, -1.4142]]], ["Q", [[2.4142, -0.4142], [3.4142, -0.4142], [3.4142, -1.4142], [2.4142, -1.4142]]], ["S2", [[3.4142, -1.4142], [3.4142, -0.4142], [4.4142, -1.4142]]], ["L2", [[3.0, -0.0], [5.8284, -0.0], [4.4142, -1.4142]]], ["M", [[1.9142, -2.4142], [3.9142, -2.4142], [2.9142, -1.4142]]], ["P", [[1.9142, -1.4142], [2.9142, -1.4142], [1.9142, -2.4142], [0.9142, -2.4142]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的上方。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 44, "level": 5, "title": "七巧板悖論：小狗", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "甲的頭是一片大三角形，乙的頭只是一片中三角形，可是乙多了一條翹起來的尾巴。兩隻狗用的都是同樣的 7 片，面積都是 8 格：甲頭上多出來的部分，就是乙的尾巴。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [-2.0, -0.0], [0.0, 2.0]]], ["L2", [[0.0, 1.2], [2.0, 1.2], [0.0, -0.8]]], ["S1", [[0.5858, -0.2142], [2.0, -0.2142], [1.2929, 0.4929]]], ["Q", [[1.2929, 0.4929], [2.0, -0.2142], [2.7071, 0.4929], [2.0, 1.2]]], ["S2", [[2.0, -0.2142], [3.4142, -0.2142], [2.7071, 0.4929]]], ["M", [[2.0, 1.2], [3.4142, 1.2], [3.4142, -0.2142]]], ["P", [[3.4142, 1.2], [4.1213, 0.4929], [4.1213, -0.9213], [3.4142, -0.2142]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, -0.0], [2.0, -0.0], [0.0, -2.0]]], ["L2", [[2.0, -0.0], [0.5858, -1.4142], [3.4142, -1.4142]]], ["Q", [[2.7071, -0.7071], [3.4142, -1.4142], [4.1213, -0.7071], [3.4142, -0.0]]], ["S1", [[2.0, -0.0], [3.4142, -0.0], [2.7071, -0.7071]]], ["S2", [[4.1213, -0.7071], [4.1213, -2.1213], [3.4142, -1.4142]]], ["M", [[0.0, -0.66], [0.0, 0.7542], [-1.4142, -0.66]]], ["P", [[4.1213, -0.7071], [5.1213, -0.7071], [6.1213, 0.2929], [5.1213, 0.2929]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的左邊。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 45, "level": 5, "title": "七巧板悖論：兩個人", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "乙的胸前有一個小空洞，甲沒有，看起來甲比較「實」。差別在上半身：甲的大三角形斜著放，乙的直角朝外放，再加上帽子的拼法不同，空洞的面積就被分散到帽子和身體的形狀裡了。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [0.0, -2.8284], [1.4142, -1.4142]]], ["M", [[0.0, -0.0], [2.0, -0.0], [1.0, -1.0]]], ["Q", [[1.0, -1.0], [1.7071, -0.2929], [2.4142, -1.0], [1.7071, -1.7071]]], ["L2", [[0.0, -2.8284], [1.4142, -1.4142], [1.4142, -4.2426]]], ["S1", [[0.4142, -3.2426], [1.4142, -4.2426], [0.4142, -4.2426]]], ["S2", [[0.2929, 0.7071], [1.7071, 0.7071], [1.0, -0.0]]], ["P", [[0.2929, 0.7071], [1.7071, 0.7071], [1.0, 1.4142], [-0.4142, 1.4142]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, -0.0], [2.0, -0.0], [0.0, -2.0]]], ["Q", [[1.0, -1.0], [1.7071, -0.2929], [2.4142, -1.0], [1.7071, -1.7071]]], ["P", [[0.0, -2.0], [1.0, -1.0], [1.0, -2.0], [0.0, -3.0]]], ["L2", [[0.0, -3.0], [1.4142, -1.5858], [1.4142, -4.4142]]], ["S1", [[0.4142, -3.4142], [1.4142, -4.4142], [0.4142, -4.4142]]], ["M", [[1.2, 1.55], [-0.2142, 1.55], [1.2, 0.1358]]], ["S2", [[1.2, 1.55], [1.2, 0.1358], [1.9071, 0.8429]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，錯開來變成一個平行四邊形，它在圖形的下方。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 46, "level": 5, "title": "七巧板悖論：兩個和尚", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "這是英國謎題大師杜登尼（Dudeney）的名題：乙多了一隻腳，甲沒有。秘密在身體：甲的兩片大三角形斜著疊，乙的直角朝外並排，乙的身體比甲窄一些，省下來的面積剛好變成那隻腳。", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [0.0, -2.8284], [-1.4142, -1.4142]]], ["L2", [[-1.4142, -1.4142], [-1.4142, -4.2426], [0.0, -2.8284]]], ["M", [[0.0, -4.2426], [0.0, -2.8284], [-1.4142, -4.2426]]], ["S1", [[-1.4142, -1.4142], [-1.4142, -2.8284], [-2.1213, -2.1213]]], ["Q", [[-0.5, 1.0], [0.5, 1.0], [0.5, -0.0], [-0.5, -0.0]]], ["S2", [[-0.7071, 1.0], [0.7071, 1.0], [0.0, 1.7071]]], ["P", [[-0.354, -0.354], [-1.7682, -0.354], [-2.4753, -1.0611], [-1.0611, -1.0611]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, -0.0], [-2.0, -0.0], [0.0, 2.0]]], ["L2", [[0.0, -0.0], [-2.0, -0.0], [0.0, -2.0]]], ["M", [[-1.5, -1.914], [-1.5, -0.4998], [-0.0858, -1.914]]], ["S1", [[-0.77, -3.18], [-0.77, -2.18], [-1.77, -3.18]]], ["Q", [[-0.5, 3.0], [0.5, 3.0], [0.5, 2.0], [-0.5, 2.0]]], ["S2", [[-0.7071, 3.0], [0.7071, 3.0], [0.0, 3.7071]]], ["P", [[-0.4, 1.6], [-1.8142, 1.6], [-2.5213, 0.8929], [-1.1071, 0.8929]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，錯開來變成一個平行四邊形，它在圖形的下方。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}, {"n": 47, "level": 5, "title": "七巧板悖論：沙漏", "kind": "para", "ins": "甲、乙兩個圖形都是用「同一套」七巧板拼成的，可是看起來好像一個比另一個多了一塊（或少了一塊）。先把兩個都拼出來，再想一想：為什麼會這樣？", "note": "乙的中間有一個小三角形洞（¼ 格）。乙下半部的三片換了擺法，底座變得比甲寬一點、也低一點點，多出來的面積剛好 ¼ 格，就是洞的大小。（這組的解答書上沒有附，是依照圖形推出來的。）", "figs": [{"label": "甲", "pieces": [["L1", [[0.0, -0.0], [2.0, -0.0], [2.0, -2.0]]], ["L2", [[2.0, -0.0], [4.0, -0.0], [2.0, -2.0]]], ["Q", [[0.5858, -2.0], [1.2929, -1.2929], [2.0, -2.0], [1.2929, -2.7071]]], ["M", [[2.7071, -1.2929], [2.7071, -2.7071], [1.2929, -2.7071]]], ["S1", [[2.7071, -1.2929], [2.7071, -2.7071], [3.4142, -2.0]]], ["S2", [[1.2929, -2.7071], [0.5858, -3.4142], [2.0, -3.4142]]], ["P", [[1.2929, -2.7071], [2.7071, -2.7071], [3.4142, -3.4142], [2.0, -3.4142]]]]}, {"label": "乙", "pieces": [["L1", [[0.0, -0.0], [2.0, -0.0], [2.0, -2.0]]], ["L2", [[2.0, -0.0], [4.0, -0.0], [2.0, -2.0]]], ["Q", [[0.5858, -2.0], [1.2929, -1.2929], [2.0, -2.0], [1.2929, -2.7071]]], ["S1", [[2.7071, -1.2929], [2.7071, -2.7071], [3.4142, -2.0]]], ["S2", [[2.0, -2.0], [2.7071, -1.2929], [2.7071, -2.7071]]], ["P", [[1.5, -2.5], [2.5, -2.5], [1.5, -3.5], [0.5, -3.5]]], ["M", [[2.5, -2.5], [3.5, -3.5], [1.5, -3.5]]]]}], "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的上方。", "先別急著找差別，把兩個圖形都當成一般的題目來拼。拼完以後數一數：每個圖形都是 8 格嗎？"]}];
+const QUIZ = [
+ ['一副七巧板一共有幾片？',['7 片','5 片','8 片','9 片'],0,'數一數參考圖：2 個大三角形、1 個中三角形、2 個小三角形、1 個正方形、1 個平行四邊形。'],
+ ['七巧板裡一共有幾個三角形？',['5 個','3 個','4 個','6 個'],0,'大三角形 2 個、中三角形 1 個、小三角形 2 個，合起來 5 個。'],
+ ['七巧板的「七」，代表什麼？',['一共有 7 片','有 7 種顏色','能拼出 7 種圖形','起源於七月'],0,'七巧板就是用 7 片板子拼出各種圖形的遊戲。'],
+ ['看參考圖：大三角形的面積，是小三角形的幾倍？',['4 倍','2 倍','3 倍','8 倍'],0,'大三角形的邊長是小三角形的 2 倍，面積就是 2×2＝4 倍；也可以把大三角形切成 4 個小三角形來驗證。'],
+ ['看參考圖：中三角形的面積等於幾個小三角形？',['2 個','3 個','4 個','1 個'],0,'兩個小三角形沿著直角邊靠在一起，剛好就是一個中三角形。'],
+ ['下面哪三片的面積一樣大？',['中三角形、正方形、平行四邊形','大三角形、正方形、平行四邊形','小三角形、正方形、中三角形','兩個大三角形和正方形'],0,'這三片都可以切成 2 個小三角形。'],
+ ['七巧板裡面積最大的一片，是面積最小的一片的幾倍？',['4 倍','2 倍','8 倍','16 倍'],0,'最大的是大三角形，最小的是小三角形，相差 4 倍。'],
+ ['整副七巧板可以切成 16 個小三角形。小三角形的面積是整副的幾分之幾？',['1/16','1/8','1/4','1/12'],0,'16 個一樣大的小三角形合起來就是整副，每一個佔 1/16。'],
+ ['七巧板裡每一個三角形的三個角是多少度？',['45°、45°、90°','30°、60°、90°','60°、60°、60°','45°、60°、75°'],0,'七巧板的三角形都是「等腰直角三角形」：一個直角，另外兩個角一樣大，(180−90)÷2＝45。'],
+ ['平行四邊形那一片有一個角是 45°，另一種角是幾度？',['135°','45°','90°','120°'],0,'平行四邊形相鄰兩個角加起來是 180°，所以是 180−45＝135°。'],
+ ['七巧板每一片的角，都是幾度的倍數？',['45°','30°','60°','15°'],0,'七巧板只會出現 45°、90°、135° 這三種角，都是 45° 的倍數。'],
+ ['看參考圖：小三角形的直角邊，和正方形那片的邊長比起來怎麼樣？',['一樣長','小三角形比較長','正方形比較長','無法比較'],0,'在參考圖裡，小三角形的直角邊就貼著正方形的邊，兩者一樣長。'],
+ ['如果小三角形的直角邊長是 1，它的斜邊長是多少？',['√2','2','1.5','1'],0,'用畢氏定理：1² + 1² = 2，所以斜邊是 √2（大約 1.41）。', 1],
+ ['看參考圖：中三角形的直角邊，和小三角形的哪一條邊一樣長？',['斜邊','直角邊','都不一樣長','是它的 2 倍'],0,'中三角形是兩個小三角形拼成的，它的直角邊等於小三角形的斜邊 √2。', 1],
+ ['如果正方形那片的邊長是 1，大三角形的直角邊長是多少？',['2','1','√2','3'],0,'大三角形的直角邊等於兩個正方形邊長，是 2；它的斜邊則是 2√2。'],
+ ['大三角形的斜邊，是小三角形斜邊的幾倍？',['2 倍','√2 倍','4 倍','3 倍'],0,'兩個三角形形狀一樣，邊長比是 2：1，所以每一條對應的邊都是 2 倍。', 1],
+ ['以正方形那片為 1 格，整副七巧板的面積是幾格？',['8 格','7 格','16 格','4 格'],0,'16 個小三角形，每 2 個是 1 格，所以是 8 格。'],
+ ['整副七巧板拼成大正方形時面積是 8 格。這個大正方形的邊長是多少格？',['2√2','2','4','8'],0,'正方形面積 = 邊長²，邊長² = 8，邊長 = √8 = 2√2（大約 2.83）。', 1],
+ ['平行四邊形的短邊長 1、長邊長 √2，它的周長是多少？',['2 + 2√2','1 + √2','3√2','4'],0,'周長 = 兩條短邊 + 兩條長邊 = 1+1+√2+√2 = 2 + 2√2。', 1],
+ ['只用兩個小三角形，可以拼出哪些形狀？',['正方形、平行四邊形、三角形都可以','只能拼正方形','只能拼三角形','什麼都拼不出來'],0,'斜邊靠在一起是正方形；直角邊靠在一起，可以拼成三角形或平行四邊形。可以在遊戲裡試試看！'],
+ ['七巧板裡哪一片「翻面」以後，方向會和轉一轉得到的都不一樣？',['平行四邊形','正方形','中三角形','大三角形'],0,'三角形和正方形翻面以後，轉一轉就能回到原樣；只有平行四邊形翻面會變成鏡子裡的樣子。'],
+ ['「凸多邊形」是什麼意思？',['沒有凹進去的角，每個角都小於 180°','邊數很多的圖形','一定有直角的圖形','左右對稱的圖形'],0,'只要有一個角大於 180°（凹進去），就不是凸多邊形。'],
+ ['用七巧板拼凸多邊形時，每個外角至少是 45°，而任何多邊形的外角和都是 360°。這種凸多邊形最多能有幾個邊？',['8 個','6 個','4 個','12 個'],0,'360 ÷ 45 = 8，所以最多 8 個邊。實際上七巧板最多只拼得出六邊形，這要更進一步的證明。', 1],
+ ['悖論關卡裡，兩個看起來一樣、其中一個卻多了一塊的圖形，面積其實怎麼樣？',['一樣大，都是 8 格','多一塊的比較大','有洞的比較小','無法比較'],0,'兩個都是用同一副七巧板拼的，面積一定一樣，只是有一小塊面積被「搬」到別的地方。'],
+ ['七巧板起源於哪一個國家？',['中國','日本','英國','法國'],0,'七巧板在中國流傳已久，大約在清朝時就很流行，後來才傳到世界各地。'],
+ ['宋代有一種叫「燕几圖」的設計，被認為是七巧板的前身之一。「几」是古代的一種家具，從名字猜猜看，它原本在排列什麼？',['桌子','窗戶','磚塊','棋子'],0,'「几」就是小桌子，像「茶几」。燕几圖是用幾張大小不同的桌子，排出各種組合。'],
+ ['七巧板在十九世紀從中國傳到歐美，很快就流行起來。歐美人最可能怎麼稱呼它？',['中國謎題','日本拼圖','印度方塊','希臘幾何'],0,'因為來自中國，當時在歐美常被叫做 The Chinese Puzzle（中國謎題）。'],
+ ['下面哪一個是七巧板的英文名字？（提示：Sudoku 是數獨、Origami 是摺紙）',['Tangram','Pentomino','Sudoku','Origami'],0,'七巧板的英文是 Tangram；Pentomino 是用 5 個正方形連成的另一種拼圖。'],
+];
+const CARDS = [
+ {id: 'table', title: '從桌子變成七巧板', text: ['七巧板不是一下子就被發明出來的。宋代有一種「燕几圖」，「几」就是小桌子：用幾張長短不同的桌子，排出各種組合來招待客人。', '到了明代，又出現了「蝶几圖」，開始用三角形等不同形狀的桌子來拼。', '後來這種「拼形狀」的點子越縮越小，變成可以拿在手上玩的七巧板。十九世紀初，七巧板傳到歐洲和美洲，掀起一陣熱潮，被叫做「中國謎題」。'],
+  qs: [['燕几圖原本是用什麼東西來排列組合？', ['桌子', '石頭', '木棍', '紙片'], 0, '「几」就是小桌子，像「茶几」。'],
+       ['七巧板大約在什麼時候傳到歐美？', ['十九世紀初', '宋代', '二十一世紀', '明代初年'], 0, '十九世紀初傳到歐美，當時叫「中國謎題」。']]},
+ {id: 'hoax', title: '七巧板有四千年歷史？', text: ['1903 年，美國謎題作家山姆・洛伊德（Sam Loyd）出了一本七巧板的書，說七巧板已經有四千年歷史，還說古代有七本專門講七巧板的書。', '很多人信以為真，這個說法一直流傳到今天。後來的研究者發現，這些「古書」根本不存在，是洛伊德故意編出來的玩笑。', '這告訴我們：就算是寫在書上的說法，也要問一問「證據在哪裡」。'],
+  qs: [['為什麼不能相信「七巧板有四千年歷史」？', ['那是洛伊德編出來的玩笑，沒有證據', '因為四千年前還沒有木頭', '因為七巧板是二十世紀才發明的', '因為書上沒有寫'], 0, '洛伊德提到的古書根本不存在。'],
+       ['山姆・洛伊德是哪一國的謎題作家？', ['美國', '英國', '中國', '法國'], 0, '卡片第一句就寫了：美國謎題作家。']]},
+ {id: 'famous', title: '迷上七巧板的名人', text: ['七巧板傳到西方以後，據說很多名人都很著迷。', '寫出《愛麗絲夢遊仙境》的作家路易斯・卡羅（Lewis Carroll），收藏過七巧板的圖譜；推理小說家愛倫・坡（Edgar Allan Poe）也是愛好者。', '還有一個流傳很廣的說法：法國皇帝拿破崙戰敗、被流放到小島上時，就拿七巧板來打發時間。不過這類故事大多是口耳相傳，不一定真的發生過。'],
+  qs: [['寫出《愛麗絲夢遊仙境》、也收藏過七巧板圖譜的作家是誰？', ['路易斯・卡羅', '愛倫・坡', '拿破崙', '山姆・洛伊德'], 0, '卡片裡說的是路易斯・卡羅。'],
+       ['據說被流放時用七巧板打發時間的是誰？', ['拿破崙', '愛倫・坡', '路易斯・卡羅', '杜登尼'], 0, '這是拿破崙的故事，不過卡片也提醒：不一定真的發生過。']]},
+ {id: 'thirteen', title: '只有 13 種凸多邊形', text: ['七巧板可以拼出無數種圖形，但如果要求拼出「凸多邊形」（沒有凹進去的角），答案就只剩下 13 種。', '1942 年，兩位中國數學家王福春與熊全治（有些書譯作王福純、向全啟）證明了這件事。', '這 13 種是：1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。這個闖關遊戲的第 24～27 關和第 29～37 關就是它們。'],
+  qs: [['13 種凸多邊形裡，六邊形有幾種？', ['4 種', '2 種', '6 種', '1 種'], 0, '1 種三角形、6 種四邊形、2 種五邊形、4 種六邊形。'],
+       ['證明「只有 13 種凸多邊形」是在哪一年？', ['1942 年', '1903 年', '1817 年', '2000 年'], 0, '1942 年，由兩位中國數學家證明。']]},
+ {id: 'angles', adv: 1, title: '為什麼最多是六邊形？', text: ['七巧板每一片的角都是 45° 的倍數，所以拼出來的凸多邊形，每個角只能是 45°、90° 或 135°。', '凸多邊形的「外角」= 180° − 內角，所以每個外角至少是 45°。任何凸多邊形的外角加起來都是 360°。', '360 ÷ 45 = 8，所以光看角度，最多可能有 8 個邊。可是再考慮邊長和面積只有 8 格，數學家證明七巧板實際上最多只能拼出六邊形。'],
+  qs: [['一個內角是 135° 的角，它的外角是幾度？', ['45°', '135°', '90°', '225°'], 0, '外角 = 180° − 135° = 45°。'],
+       ['只看角度的話，七巧板拼出的凸多邊形最多可能有幾個邊？', ['8 個', '6 個', '4 個', '360 個'], 0, '外角和 360°，每個外角至少 45°，360 ÷ 45 = 8。實際能拼出的最多是六邊形。']]},
+ {id: 'monks', title: '杜登尼的兩個和尚', text: ['英國謎題大師亨利・杜登尼（Henry Dudeney）設計了一個有名的七巧板悖論：兩個看起來幾乎一樣的和尚，一個有腳、一個沒有腳，可是都是用一整副七巧板拼成的。', '腳是從哪裡來的？仔細看會發現，兩個和尚的身體寬度和形狀其實不一樣，有腳的那個身體比較窄。', '用同一副七巧板拼出來的圖形，面積一定都是 8 格。看起來「多出來」的部分，一定是從別的地方「搬」過去的。'],
+  qs: [['兩個和尚一個有腳、一個沒有腳，它們的面積比起來怎麼樣？', ['一樣大', '有腳的比較大', '沒腳的比較大', '要量過才知道'], 0, '都是用一整副七巧板拼的，面積都是 8 格。'],
+       ['杜登尼是哪一國的謎題大師？', ['英國', '美國', '中國', '日本'], 0, '卡片第一句：英國謎題大師亨利・杜登尼。']]},
+ {id: 'hole', title: '洞跑去哪裡了？', text: ['在「皇冠」和「沙漏」兩組悖論裡，其中一個圖形中間有一個小三角形的洞，面積是 ¼ 格（以正方形那片為 1 格）。', '有洞的那一個，底部的三片換了擺法，結果底部變得稍微寬一點、低一點，左右各多出一個極小的角。這兩個小角合起來，剛好也是 ¼ 格。', '所以洞並沒有讓面積變少，它只是被「搬」到了底部。數學上把這種「怎麼移動都不會改變」的性質，叫做面積守恆。'],
+  qs: [['皇冠中間那個洞的面積是多少格？', ['¼ 格', '½ 格', '1 格', '2 格'], 0, '卡片裡寫的是 ¼ 格。'],
+       ['有洞的皇冠底部多出來的兩個小角，合起來的面積和洞比較，怎麼樣？', ['一樣大', '比洞大', '比洞小', '沒有關係'], 0, '兩個小角合起來剛好 ¼ 格，和洞一樣大，這就是面積守恆。']]},
+ {id: 'roots', adv: 1, title: '七巧板裡的根號', text: ['如果把正方形那片的邊長定為 1，七巧板裡的邊長只有四種：1、√2、2、2√2。', '小三角形的直角邊是 1，用畢氏定理算斜邊：1² + 1² = 2，所以斜邊是 √2。中三角形的直角邊也是 √2，剛好等於小三角形的斜邊。', '大三角形的直角邊是 2，斜邊是 2√2（大約 2.83）。平行四邊形的兩種邊長則是 1 和 √2。'],
+  qs: [['大三角形的斜邊長是多少？', ['2√2', '2', '√2', '4'], 0, '直角邊 2，斜邊 = √(2² + 2²) = √8 = 2√2。'],
+       ['中三角形的直角邊，和下面哪一條邊一樣長？', ['小三角形的斜邊', '小三角形的直角邊', '大三角形的斜邊', '正方形的邊'], 0, '兩者都是 √2。']]},
+];
+
+const EX = {"area": [{"id": "A1", "title": "2 片拼正方形", "level": 1, "kind": "sub", "keys": ["S1", "S2"], "figs": [{"label": "", "pieces": [["S1", [[0, 0], [1, 0], [0, 1]]], ["S2", [[1, 0], [1, 1], [0, 1]]]]}], "ins": "只用 2 片小三角形，拼出下面的正方形。", "hint": ["兩片小三角形的「斜邊」對在一起試試看。", "把一片轉 180° 就對上了。"], "note": "2 片小三角形＝1 個正方形。如果把小三角形的面積當成 1 份，正方形就是 2 份。"}, {"id": "A2", "title": "2 片拼三角形", "level": 1, "kind": "sub", "keys": ["S1", "S2"], "figs": [{"label": "", "pieces": [["S1", [[0, 0], [1, 0], [1, 1]]], ["S2", [[1, 0], [2, 0], [1, 1]]]]}], "ins": "只用 2 片小三角形，拼出下面這個三角形（它跟「中三角形」一模一樣大）。", "hint": ["這次讓兩片的「直角邊」靠在一起。", "兩個直角並排，就變成一個更大的三角形。"], "note": "2 片小三角形＝中三角形。所以中三角形也是 2 份，跟正方形一樣大！"}, {"id": "A3", "title": "2 片拼平行四邊形", "level": 1, "kind": "sub", "keys": ["S1", "S2"], "figs": [{"label": "", "pieces": [["S1", [[0, 0], [1, 0], [1, 1]]], ["S2", [[1, 0], [2, 1], [1, 1]]]]}], "ins": "只用 2 片小三角形，拼出下面的平行四邊形。", "hint": ["兩片的直角邊靠在一起，但是一片朝上、一片朝下。", "把其中一片翻面或轉 180° 看看。"], "note": "平行四邊形也是 2 份！正方形、中三角形、平行四邊形形狀不同，面積卻一樣大——這叫做「等積異形」。"}, {"id": "A4", "title": "正方形變大三角形", "level": 1, "kind": "sub", "keys": ["Q", "S1", "S2"], "figs": [{"label": "", "pieces": [["Q", [[0, 0], [1, 0], [1, 1], [0, 1]]], ["S1", [[1, 0], [2, 0], [1, 1]]], ["S2", [[0, 1], [1, 1], [0, 2]]]]}], "ins": "用 1 片正方形和 2 片小三角形，拼出跟「大三角形」一樣的形狀。", "hint": ["正方形放在直角的角落。", "兩片小三角形分別補在正方形的右邊和上面。"], "note": "正方形（2 份）＋2 片小三角形（2 份）＝4 份，剛好就是一片大三角形！"}, {"id": "A5", "title": "中三角形變大三角形", "level": 1, "kind": "sub", "keys": ["M", "S1", "S2"], "figs": [{"label": "", "pieces": [["M", [[0, 0], [1, 1], [0, 2]]], ["S1", [[0, 0], [1, 0], [1, 1]]], ["S2", [[1, 0], [2, 0], [1, 1]]]]}], "ins": "用中三角形和 2 片小三角形，拼出跟「大三角形」一樣的形狀。", "hint": ["中三角形的長邊（斜邊）貼著大三角形的一條直角邊。", "剩下的空位，是不是跟第 2 關一樣？"], "note": "中三角形（2 份）＋2 片小三角形＝4 份。換了一種拼法，答案還是大三角形。"}, {"id": "A6", "title": "平行四邊形變大三角形", "level": 1, "kind": "sub", "keys": ["P", "S1", "S2"], "figs": [{"label": "", "pieces": [["P", [[1, 0], [2, 0], [1, 1], [0, 1]]], ["S1", [[0, 0], [1, 0], [0, 1]]], ["S2", [[0, 1], [1, 1], [0, 2]]]]}], "ins": "用平行四邊形和 2 片小三角形，拼出跟「大三角形」一樣的形狀。", "hint": ["平行四邊形斜斜地放在中間。", "兩片小三角形一片在直角的角落，一片在最上面的尖角。"], "note": "三種「2 份」的拼片，各自加上 2 片小三角形，都能變成大三角形。所以大三角形是 4 份。"}, {"id": "A7", "title": "2 片大三角形", "level": 1, "kind": "sub", "keys": ["L1", "L2"], "figs": [{"label": "", "pieces": [["L1", [[0, 0], [2, 0], [2, 2]]], ["L2", [[2, 0], [4, 0], [2, 2]]]]}], "ins": "用 2 片大三角形，拼出下面這個更大的三角形。", "hint": ["兩片的直角放在同一點。", "兩條直角邊靠在一起，斜邊就連成一條直線的兩邊。"], "note": "大三角形 4 份 × 2 ＝ 8 份。整副七巧板總共 16 份，兩片大三角形就佔了一半！"}, {"id": "A8", "title": "斜放的正方形", "level": 1, "kind": "sub", "keys": ["M", "S1", "S2"], "figs": [{"label": "", "pieces": [["M", [[0, 0], [2, 0], [1, 1]]], ["S1", [[0, 0], [1, -1], [1, 0]]], ["S2", [[1, -1], [2, 0], [1, 0]]]]}], "ins": "用中三角形和 2 片小三角形，拼出下面這個「斜放的正方形」。", "hint": ["中三角形放在正方形的上半部。", "下半部又是 2 片小三角形拼成的三角形。"], "note": "這個正方形是 4 份，比正方形拼片（2 份）大一倍。它的邊長是中三角形的直角邊，約 1.41——這就是 √2！"}, {"id": "A9", "title": "5 片拼正方形", "level": 1, "kind": "sub", "keys": ["M", "S1", "Q", "P", "S2"], "figs": [{"label": "", "pieces": [["M", [[0, 0], [2, 0], [1, 1]]], ["S1", [[0, 0], [1, 1], [0, 1]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["P", [[1, 1], [2, 0], [2, 1], [1, 2]]], ["S2", [[2, 1], [2, 2], [1, 2]]]]}], "ins": "把 5 片小拼片（大三角形以外的全部）拼成下面的正方形。", "hint": ["中三角形的長邊放在正方形的底邊。", "正方形拼片放在左上角，平行四邊形斜斜地放在右邊。"], "note": "5 片小拼片合起來是 1+1+2+2+2＝8 份，跟兩片大三角形一樣多。整副七巧板就是「一半大片、一半小片」。"}, {"id": "A10", "title": "5 片拼長方形", "level": 1, "kind": "sub", "keys": ["M", "S1", "P", "S2", "Q"], "figs": [{"label": "", "pieces": [["M", [[0, 0], [2, 0], [1, 1]]], ["S1", [[0, 0], [1, 1], [0, 1]]], ["P", [[1, 1], [2, 0], [3, 0], [2, 1]]], ["S2", [[2, 1], [3, 0], [3, 1]]], ["Q", [[3, 0], [4, 0], [4, 1], [3, 1]]]]}], "ins": "同樣 5 片小拼片，這次拼成一個又扁又長的長方形。", "hint": ["長方形的高只有 1，中三角形要「躺著」放。", "從左到右排：小三角形、中三角形、平行四邊形、小三角形、正方形。"], "note": "同樣 8 份，可以是 2×2 的正方形，也可以是 4×1 的長方形——面積相同，周長卻不同（8 和 10）。"}], "multi": [{"id": "D1", "title": "正方形", "level": 3, "kind": "multi", "N": 1, "figs": [{"label": "", "pieces": [["L1", [[0, 2], [-2, 2], [0, 0]]], ["L2", [[0, 2], [0, 0], [2, 2]]], ["S1", [[-1, 2], [-1, 3], [-2, 2]]], ["Q", [[-1, 2], [0, 2], [0, 3], [-1, 3]]], ["S2", [[0, 2], [1, 2], [0, 3]]], ["P", [[2, 2], [1, 2], [0, 3], [1, 3]]], ["M", [[-1, 3], [1, 3], [0, 4]]]]}], "reps": [[["L1", [[0, 2], [-2, 2], [0, 0]]], ["L2", [[0, 2], [0, 0], [2, 2]]], ["S1", [[-1, 2], [-1, 3], [-2, 2]]], ["Q", [[-1, 2], [0, 2], [0, 3], [-1, 3]]], ["S2", [[0, 2], [1, 2], [0, 3]]], ["P", [[2, 2], [1, 2], [0, 3], [1, 3]]], ["M", [[-1, 3], [1, 3], [0, 4]]]]], "ins": "用一整套七巧板拼出這個正方形。猜猜看：它有幾種不同的拼法？", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，可以拼成一個更大的三角形，它在圖形的下方右邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"id": "D2", "title": "六邊形（甲）", "level": 3, "kind": "multi", "N": 2, "figs": [{"label": "", "pieces": [["L1", [[0, 2], [-2, 2], [0, 0]]], ["L2", [[0, 0], [2, 0], [0, 2]]], ["S1", [[2, 1], [1, 1], [2, 0]]], ["P", [[2, 1], [1, 1], [0, 2], [1, 2]]], ["Q", [[-2, 2], [-1, 2], [-1, 3], [-2, 3]]], ["M", [[-1, 2], [1, 2], [0, 3]]], ["S2", [[-1, 3], [-1, 2], [0, 3]]]]}], "reps": [[["L1", [[0, 2], [-2, 2], [0, 0]]], ["L2", [[0, 0], [2, 0], [0, 2]]], ["S1", [[2, 1], [1, 1], [2, 0]]], ["P", [[2, 1], [1, 1], [0, 2], [1, 2]]], ["Q", [[-2, 2], [-1, 2], [-1, 3], [-2, 3]]], ["M", [[-1, 2], [1, 2], [0, 3]]], ["S2", [[-1, 3], [-1, 2], [0, 3]]]], [["L1", [[0, 2], [-2, 2], [0, 0]]], ["L2", [[0, 0], [2, 0], [0, 2]]], ["P", [[2, 0], [2, 1], [1, 2], [1, 1]]], ["S1", [[1, 2], [0, 2], [1, 1]]], ["Q", [[-2, 2], [-1, 2], [-1, 3], [-2, 3]]], ["M", [[-1, 2], [1, 2], [0, 3]]], ["S2", [[-1, 3], [-1, 2], [0, 3]]]]], "ins": "用一整套七巧板拼出這個六邊形（甲）。它一共有 2 種不同的拼法（轉一轉、翻一翻算同一種）。", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的直角邊靠在一起，錯開來變成一個平行四邊形，它在圖形的下方。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"id": "D3", "title": "六邊形（丁）", "level": 3, "kind": "multi", "N": 2, "figs": [{"label": "", "pieces": [["M", [[0, 0], [0, 2], [-1, 1]]], ["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["Q", [[2, 0], [3, 0], [3, 1], [2, 1]]], ["S1", [[3, 1], [3, 0], [4, 1]]], ["S2", [[2, 1], [3, 1], [2, 2]]], ["P", [[4, 1], [3, 1], [2, 2], [3, 2]]]]}], "reps": [[["M", [[0, 0], [0, 2], [-1, 1]]], ["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["Q", [[2, 0], [3, 0], [3, 1], [2, 1]]], ["S1", [[3, 1], [3, 0], [4, 1]]], ["S2", [[2, 1], [3, 1], [2, 2]]], ["P", [[4, 1], [3, 1], [2, 2], [3, 2]]]], [["M", [[0, 0], [0, 2], [-1, 1]]], ["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["P", [[2, 0], [3, 0], [4, 1], [3, 1]]], ["S1", [[2, 1], [2, 0], [3, 1]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[3, 1], [4, 1], [3, 2]]]]], "ins": "用一整套七巧板拼出這個六邊形（丁）。它一共有 2 種不同的拼法（轉一轉、翻一翻算同一種）。", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"id": "D4", "title": "三角形", "level": 3, "kind": "multi", "N": 6, "figs": [{"label": "", "pieces": [["L1", [[2, 0], [2, 2], [0, 0]]], ["S1", [[0, 1], [0, 0], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["M", [[1, 3], [1, 1], [2, 2]]], ["S2", [[0, 2], [1, 2], [0, 3]]], ["P", [[1, 2], [1, 3], [0, 4], [0, 3]]]]}], "reps": [[["L1", [[2, 0], [2, 2], [0, 0]]], ["S1", [[0, 1], [0, 0], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["M", [[1, 3], [1, 1], [2, 2]]], ["S2", [[0, 2], [1, 2], [0, 3]]], ["P", [[1, 2], [1, 3], [0, 4], [0, 3]]]], [["L1", [[2, 0], [2, 2], [0, 0]]], ["P", [[0, 0], [0, 1], [1, 2], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["S1", [[0, 2], [0, 1], [1, 2]]], ["M", [[1, 3], [1, 1], [2, 2]]], ["Q", [[0, 2], [1, 2], [1, 3], [0, 3]]], ["S2", [[0, 3], [1, 3], [0, 4]]]], [["M", [[0, 0], [2, 0], [1, 1]]], ["S1", [[0, 1], [0, 0], [1, 1]]], ["P", [[2, 0], [2, 1], [1, 2], [1, 1]]], ["L1", [[2, 0], [4, 0], [2, 2]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["S2", [[2, 2], [1, 2], [2, 1]]], ["L2", [[0, 2], [2, 2], [0, 4]]]], [["M", [[0, 0], [2, 0], [1, 1]]], ["P", [[0, 0], [0, 1], [1, 2], [1, 1]]], ["S1", [[2, 1], [1, 1], [2, 0]]], ["L1", [[2, 0], [4, 0], [2, 2]]], ["S2", [[0, 2], [0, 1], [1, 2]]], ["Q", [[1, 1], [2, 1], [2, 2], [1, 2]]], ["L2", [[0, 2], [2, 2], [0, 4]]]], [["S1", [[0, 0], [1, 0], [0, 1]]], ["P", [[1, 0], [1, 1], [0, 2], [0, 1]]], ["Q", [[1, 0], [2, 0], [2, 1], [1, 1]]], ["L1", [[2, 0], [4, 0], [2, 2]]], ["M", [[2, 2], [0, 2], [1, 1]]], ["S2", [[2, 1], [2, 2], [1, 1]]], ["L2", [[0, 2], [2, 2], [0, 4]]]], [["Q", [[0, 0], [1, 0], [1, 1], [0, 1]]], ["S1", [[1, 0], [2, 0], [1, 1]]], ["M", [[2, 0], [2, 2], [1, 1]]], ["L1", [[2, 0], [4, 0], [2, 2]]], ["P", [[0, 1], [1, 1], [2, 2], [1, 2]]], ["S2", [[0, 2], [0, 1], [1, 2]]], ["L2", [[0, 2], [2, 2], [0, 4]]]]], "ins": "用一整套七巧板拼出這個三角形。它一共有 6 種不同的拼法（轉一轉、翻一翻算同一種）。", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形只有尖角碰在一起，大致在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"id": "D5", "title": "平行四邊形", "level": 3, "kind": "multi", "N": 6, "figs": [{"label": "", "pieces": [["L1", [[0, 2], [-2, 2], [0, 0]]], ["M", [[0, 0], [2, 0], [1, 1]]], ["S1", [[0, 1], [0, 0], [1, 1]]], ["P", [[2, 0], [2, 1], [1, 2], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["S2", [[2, 2], [1, 2], [2, 1]]]]}], "reps": [[["L1", [[0, 2], [-2, 2], [0, 0]]], ["M", [[0, 0], [2, 0], [1, 1]]], ["S1", [[0, 1], [0, 0], [1, 1]]], ["P", [[2, 0], [2, 1], [1, 2], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["S2", [[2, 2], [1, 2], [2, 1]]]], [["L1", [[0, 2], [-2, 2], [0, 0]]], ["M", [[0, 0], [2, 0], [1, 1]]], ["P", [[0, 0], [0, 1], [1, 2], [1, 1]]], ["S1", [[2, 1], [1, 1], [2, 0]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["S2", [[0, 2], [0, 1], [1, 2]]], ["Q", [[1, 1], [2, 1], [2, 2], [1, 2]]]], [["L1", [[0, 2], [-2, 2], [0, 0]]], ["S1", [[0, 0], [1, 0], [0, 1]]], ["P", [[2, 0], [1, 0], [0, 1], [1, 1]]], ["M", [[2, 0], [2, 2], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["Q", [[0, 1], [1, 1], [1, 2], [0, 2]]], ["S2", [[1, 2], [1, 1], [2, 2]]]], [["L1", [[0, 2], [-2, 2], [0, 0]]], ["S1", [[1, 0], [1, 1], [0, 0]]], ["L2", [[0, 2], [0, 0], [2, 2]]], ["Q", [[1, 0], [2, 0], [2, 1], [1, 1]]], ["S2", [[2, 0], [3, 0], [2, 1]]], ["P", [[4, 0], [3, 0], [2, 1], [3, 1]]], ["M", [[1, 1], [3, 1], [2, 2]]]], [["L1", [[0, 2], [-2, 2], [0, 0]]], ["Q", [[0, 0], [1, 0], [1, 1], [0, 1]]], ["S1", [[1, 0], [2, 0], [1, 1]]], ["M", [[2, 0], [2, 2], [1, 1]]], ["L2", [[2, 0], [4, 0], [2, 2]]], ["P", [[0, 1], [1, 1], [2, 2], [1, 2]]], ["S2", [[0, 2], [0, 1], [1, 2]]]], [["L1", [[0, 2], [-2, 2], [0, 0]]], ["P", [[0, 0], [1, 0], [2, 1], [1, 1]]], ["L2", [[0, 2], [0, 0], [2, 2]]], ["S1", [[2, 0], [2, 1], [1, 0]]], ["Q", [[2, 0], [3, 0], [3, 1], [2, 1]]], ["S2", [[3, 0], [4, 0], [3, 1]]], ["M", [[1, 1], [3, 1], [2, 2]]]]], "ins": "用一整套七巧板拼出這個平行四邊形。它一共有 6 種不同的拼法（轉一轉、翻一翻算同一種）。", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的中間。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"id": "D6", "title": "等腰梯形", "level": 3, "kind": "multi", "N": 6, "figs": [{"label": "", "pieces": [["L1", [[2, 0], [2, 2], [0, 0]]], ["M", [[2, 0], [4, 0], [3, 1]]], ["S1", [[2, 1], [2, 0], [3, 1]]], ["P", [[4, 0], [4, 1], [3, 2], [3, 1]]], ["L2", [[4, 0], [6, 0], [4, 2]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[4, 2], [3, 2], [4, 1]]]]}], "reps": [[["L1", [[2, 0], [2, 2], [0, 0]]], ["M", [[2, 0], [4, 0], [3, 1]]], ["S1", [[2, 1], [2, 0], [3, 1]]], ["P", [[4, 0], [4, 1], [3, 2], [3, 1]]], ["L2", [[4, 0], [6, 0], [4, 2]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[4, 2], [3, 2], [4, 1]]]], [["L1", [[2, 0], [2, 2], [0, 0]]], ["S1", [[2, 0], [3, 0], [2, 1]]], ["P", [[3, 0], [3, 1], [2, 2], [2, 1]]], ["Q", [[3, 0], [4, 0], [4, 1], [3, 1]]], ["L2", [[4, 0], [6, 0], [4, 2]]], ["M", [[4, 2], [2, 2], [3, 1]]], ["S2", [[4, 1], [4, 2], [3, 1]]]], [["L1", [[2, 0], [2, 2], [0, 0]]], ["S1", [[2, 0], [3, 0], [2, 1]]], ["P", [[4, 0], [3, 0], [2, 1], [3, 1]]], ["M", [[4, 0], [4, 2], [3, 1]]], ["L2", [[4, 0], [6, 0], [4, 2]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[3, 2], [3, 1], [4, 2]]]], [["L1", [[2, 0], [2, 2], [0, 0]]], ["S1", [[3, 0], [3, 1], [2, 0]]], ["L2", [[2, 2], [2, 0], [4, 2]]], ["Q", [[3, 0], [4, 0], [4, 1], [3, 1]]], ["S2", [[4, 0], [5, 0], [4, 1]]], ["P", [[6, 0], [5, 0], [4, 1], [5, 1]]], ["M", [[3, 1], [5, 1], [4, 2]]]], [["L1", [[2, 0], [2, 2], [0, 0]]], ["S1", [[3, 0], [3, 1], [2, 0]]], ["M", [[2, 2], [2, 0], [3, 1]]], ["Q", [[3, 0], [4, 0], [4, 1], [3, 1]]], ["L2", [[4, 0], [6, 0], [4, 2]]], ["P", [[4, 1], [3, 1], [2, 2], [3, 2]]], ["S2", [[4, 2], [3, 2], [4, 1]]]], [["L1", [[2, 0], [2, 2], [0, 0]]], ["P", [[2, 0], [3, 0], [4, 1], [3, 1]]], ["L2", [[2, 2], [2, 0], [4, 2]]], ["S1", [[4, 0], [4, 1], [3, 0]]], ["Q", [[4, 0], [5, 0], [5, 1], [4, 1]]], ["S2", [[5, 0], [6, 0], [5, 1]]], ["M", [[3, 1], [5, 1], [4, 2]]]]], "ins": "用一整套七巧板拼出這個等腰梯形。它一共有 6 種不同的拼法（轉一轉、翻一翻算同一種）。", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。這一題的兩片大三角形是分開放的，主要在圖形的下方。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}, {"id": "D7", "title": "長方形", "level": 3, "kind": "multi", "N": 9, "figs": [{"label": "", "pieces": [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["M", [[2, 0], [4, 0], [3, 1]]], ["S1", [[2, 1], [2, 0], [3, 1]]], ["P", [[4, 0], [4, 1], [3, 2], [3, 1]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[4, 2], [3, 2], [4, 1]]]]}], "reps": [[["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["M", [[2, 0], [4, 0], [3, 1]]], ["S1", [[2, 1], [2, 0], [3, 1]]], ["P", [[4, 0], [4, 1], [3, 2], [3, 1]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[4, 2], [3, 2], [4, 1]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["M", [[2, 0], [4, 0], [3, 1]]], ["P", [[2, 0], [2, 1], [3, 2], [3, 1]]], ["S1", [[4, 1], [3, 1], [4, 0]]], ["S2", [[2, 2], [2, 1], [3, 2]]], ["Q", [[3, 1], [4, 1], [4, 2], [3, 2]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["S1", [[2, 0], [3, 0], [2, 1]]], ["P", [[3, 0], [3, 1], [2, 2], [2, 1]]], ["Q", [[3, 0], [4, 0], [4, 1], [3, 1]]], ["M", [[4, 2], [2, 2], [3, 1]]], ["S2", [[4, 1], [4, 2], [3, 1]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["S1", [[2, 0], [3, 0], [2, 1]]], ["P", [[4, 0], [3, 0], [2, 1], [3, 1]]], ["M", [[4, 0], [4, 2], [3, 1]]], ["Q", [[2, 1], [3, 1], [3, 2], [2, 2]]], ["S2", [[3, 2], [3, 1], [4, 2]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["S1", [[3, 0], [3, 1], [2, 0]]], ["M", [[2, 2], [2, 0], [3, 1]]], ["Q", [[3, 0], [4, 0], [4, 1], [3, 1]]], ["P", [[4, 1], [3, 1], [2, 2], [3, 2]]], ["S2", [[4, 2], [3, 2], [4, 1]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["Q", [[2, 0], [3, 0], [3, 1], [2, 1]]], ["S1", [[3, 0], [4, 0], [3, 1]]], ["M", [[4, 0], [4, 2], [3, 1]]], ["P", [[2, 1], [3, 1], [4, 2], [3, 2]]], ["S2", [[2, 2], [2, 1], [3, 2]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["Q", [[2, 0], [3, 0], [3, 1], [2, 1]]], ["S1", [[4, 0], [4, 1], [3, 0]]], ["P", [[3, 0], [3, 1], [4, 2], [4, 1]]], ["S2", [[2, 1], [3, 1], [2, 2]]], ["M", [[4, 2], [2, 2], [3, 1]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["L2", [[2, 2], [0, 2], [2, 0]]], ["P", [[2, 0], [3, 0], [4, 1], [3, 1]]], ["M", [[2, 2], [2, 0], [3, 1]]], ["S1", [[4, 0], [4, 1], [3, 0]]], ["S2", [[3, 2], [2, 2], [3, 1]]], ["Q", [[3, 1], [4, 1], [4, 2], [3, 2]]]], [["L1", [[0, 0], [2, 0], [0, 2]]], ["M", [[3, 1], [1, 1], [2, 0]]], ["L2", [[4, 0], [4, 2], [2, 0]]], ["S1", [[1, 2], [0, 2], [1, 1]]], ["Q", [[1, 1], [2, 1], [2, 2], [1, 2]]], ["P", [[2, 1], [3, 1], [4, 2], [3, 2]]], ["S2", [[2, 2], [2, 1], [3, 2]]]]], "ins": "用一整套七巧板拼出這個長方形。它一共有 9 種不同的拼法（轉一轉、翻一翻算同一種）。", "hint": ["兩片大三角形合起來有 4 格，剛好是整個圖形的一半，所以先決定它們放哪裡，其他小片就好放了。兩片大三角形的斜邊靠在一起，可以拼成一個 2×2 的正方形，它在圖形的左邊。", "凸多邊形沒有凹進去的地方，每個角都小於 180°。七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。"]}], "sym": [3, 4, 23, 21, 31, 33, 36, 24, 22], "star": [1, 2, 7, 8, 9, 11, 14, 13, 20], "convex": [24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37]};
+const COL = {L1:'#34d399',L2:'#22b8cf',M:'#fde047',S1:'#f472b6',S2:'#a78bfa',Q:'#fb7185',P:'#60a5fa'};
+const TPL = {L:[[0,0],[2,0],[0,2]],M:[[0,0],[2,0],[1,1]],S:[[0,0],[1,0],[0,1]],Q:[[0,0],[1,0],[1,1],[0,1]],P:[[0,0],[1,0],[2,1],[1,1]]};
+const KEYS = ['L1','L2','M','Q','P','S1','S2'];
+const TIERN = ['自創','入門','進階','挑戰','高手','大師'];
+const TAC = ['', '#4ade80', '#38bdf8', '#a78bfa', '#f472b6', '#fbbf24'];
+const TZONE = ['', '月光草原', '銀河小徑', '獵戶星域', '仙女星雲', '黑洞核心'];
+const cst = t => { const P = [[4,18],[22,8],[40,16],[58,5],[76,14],[88,22],[70,24]].slice(0, t + 2); return `<svg class="cst" viewBox="0 0 92 28" aria-hidden="true"><polyline points="${P.map(p => p.join(',')).join(' ')}" fill="none" stroke="var(--ac)" stroke-opacity=".6" stroke-width="1"/>${P.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i % 2 ? 1.8 : 2.6}" fill="#fff" class="twk" style="animation-delay:${i*0.4}s"/>`).join('')}</svg>`; };
+const CAT = [['Q','2,.7 2.7,1.4 2,2.1 1.3,1.4'],['S1','1.3,1.4 2,.7 1.3,0'],['S2','2.7,1.4 2,.7 2.7,0'],['L1','2,2.1 2,4.1 0,4.1'],['L2','2,2.1 2,4.1 4,4.1'],['M','4,4.1 5.41,4.1 4,2.69'],['P','4,2.69 4,1.69 5,.69 5,1.69']];
+const catSVG = (eyes = true) => `<svg viewBox="-0.2 -0.2 5.8 4.5" aria-hidden="true">${CAT.map(([k, p]) => `<polygon points="${p}" fill="${COL[k]}" stroke="#0b1238" stroke-width=".06" stroke-linejoin="round"/>`).join('')}${eyes ? '<circle cx="1.75" cy="1.38" r=".12" fill="#0b1238"/><circle cx="2.25" cy="1.38" r=".12" fill="#0b1238"/><path d="M1.85 1.75Q2 1.88 2.15 1.75" stroke="#0b1238" stroke-width=".07" fill="none"/>' : ''}</svg>`;
+const REF = '<svg viewBox="-0.2 -0.2 8.4 8.4" aria-label="七巧板參考圖"><g stroke="#0b1238" stroke-width=".14" stroke-linejoin="round"><path d="M0 0H8L4 4Z" fill="#34d399"/><path d="M0 0L4 4L0 8Z" fill="#22b8cf"/><path d="M6 2L8 0V4L6 6Z" fill="#60a5fa"/><path d="M4 4L6 2V6Z" fill="#a78bfa"/><path d="M2 6L4 4L6 6L4 8Z" fill="#fb7185"/><path d="M8 4V8H4Z" fill="#fde047"/><path d="M0 8L2 6L4 8Z" fill="#f472b6"/></g></svg>';
+const byN = n => LEVELS.find(l => l.n === n);
+const dk = L => L.id || L.n;
+const shoe = v => { let a = 0; for (let i = 0; i < v.length; i++) { const p = v[i], q = v[(i+1) % v.length]; a += p[0]*q[1] - q[0]*p[1]; } return Math.abs(a)/2; };
+const GROUPS = [
+  {id: 'area', name: '小片拼拼看', zone: '面積的祕密', ac: '#34d399', desc: '只用幾片就好！發現「2 片小三角形＝1 個正方形」這類面積關係，國小也能輕鬆玩。', levels: EX.area},
+  {id: 'sym', name: '鏡子關', zone: '對稱', ac: '#22d3ee', desc: '只看得到一半的圖形，另一半藏在鏡子（虛線）後面。想像對稱的樣子，把整個圖形拼出來。',
+    levels: EX.sym.map((n, i) => Object.assign({}, byN(n), {id: 'Y' + (i+1), n: 0, base: n, kind: 'sym', ins: `鏡子（虛線）另一邊的圖形被藏起來了。想像對稱的樣子，用一整套七巧板拼出完整的「${byN(n).title}」。`,
+      note: '對稱的圖形，鏡子兩邊一模一樣。拼的時候可以先拼好看得到的那一半，再把另一半「照鏡子」排出來——拼片也常常是左右成對的。'}))},
+  {id: 'star', name: '星座模式', zone: '只給星點', ac: '#c4b5fd', desc: '沒有剪影，只看得到圖形轉角的星星。先在腦中把星星連成形狀，再拼出來。',
+    levels: EX.star.map((n, i) => Object.assign({}, byN(n), {id: 'X' + (i+1), n: 0, base: n, kind: 'star', ins: `只看得到轉角的星星。把星星連起來，想像「${byN(n).title}」的樣子，再用一整套七巧板拼出來。`,
+      note: '你只靠星星就把圖形拼出來了！真正的星座也是這樣：古人把天上的星星連成線，想像成動物和人物。'}))},
+  {id: 'multi', name: '一題多解', zone: '不只一種', ac: '#fbbf24', desc: '同一個圖形，換一種拼法再拼一次！轉一轉、翻一翻得到的拼法算同一種，電腦會幫你檢查。', levels: EX.multi},
+];
+GROUPS.forEach(g => g.levels.forEach((l, i) => { l.group = g; l.next = g.levels[i+1] || null; }));
+const CVX = [['三角形', [24]], ['四邊形', [25, 26, 27, 29, 30, 31]], ['五邊形', [32, 33]], ['六邊形', [34, 35, 36, 37]]];
+function symAxis(sol) { const st = stars(sol, true); let A = 0, cx = 0, cy = 0; sol.forEach(s => { const a = shoe(s.v), c = cen(s.v); A += a; cx += a*c[0]; cy += a*c[1]; }); const c = [cx/A, cy/A];
+  for (const deg of [90, 0, 45, 135]) { const u = [Math.cos(deg*Math.PI/180), Math.sin(deg*Math.PI/180)], m = p => { const d = [p[0]-c[0], p[1]-c[1]], k = 2*(d[0]*u[0] + d[1]*u[1]); return [c[0] + k*u[0] - d[0], c[1] + k*u[1] - d[1]]; };
+    if (st.every(p => st.some(q => dist(m(p), q) < 0.06))) { const n = [-u[1], u[0]], L = 60; return {c, u, n, side: p => n[0]*(p[0]-c[0]) + n[1]*(p[1]-c[1]), clip: [[c[0]+u[0]*L, c[1]+u[1]*L], [c[0]+u[0]*L+n[0]*L, c[1]+u[1]*L+n[1]*L], [c[0]-u[0]*L+n[0]*L, c[1]-u[1]*L+n[1]*L], [c[0]-u[0]*L, c[1]-u[1]*L]], line: [[c[0]+u[0]*L, c[1]+u[1]*L], [c[0]-u[0]*L, c[1]-u[1]*L]]}; } }
+  return null; }
+function symsOf(sol) { let A = 0, cx = 0, cy = 0; sol.forEach(s => { const a = shoe(s.v), c = cen(s.v); A += a; cx += a*c[0]; cy += a*c[1]; }); const c = [cx/A, cy/A], st = stars(sol, true), out = [];
+  for (let a = 0; a < 8; a++) for (const f of [1, -1]) { const r = a*Math.PI/4, co = Math.cos(r), si = Math.sin(r), T = p => { const x = (p[0]-c[0])*f, y = p[1]-c[1]; return [c[0] + x*co - y*si, c[1] + x*si + y*co]; };
+    if (st.every(p => st.some(q => dist(T(p), q) < 0.06))) out.push(T); }
+  return out; }
+const samePl = (A, B, syms) => syms.some(T => A.every(a => B.some(b => b.kind === a.kind && sameSet(a.v.map(T), b.v, 0.25))));
+const KCOL = {L: '#34d399', M: '#fde047', S: '#f472b6', Q: '#fb7185', P: '#60a5fa'};
+function plSVG(pl, cls) { const xs = pl.flatMap(s => s.v.map(p => p[0])), ys = pl.flatMap(s => s.v.map(p => p[1])), m = .3, x0 = Math.min(...xs), y0 = Math.min(...ys);
+  return `<svg ${cls ? `class="${cls}"` : ''} viewBox="${x0-m} ${y0-m} ${Math.max(...xs)-x0+2*m} ${Math.max(...ys)-y0+2*m}" aria-hidden="true">${pl.map(s => `<polygon points="${pts(s.v)}" fill="${KCOL[s.kind]}" stroke="#0b1238" stroke-width=".06" stroke-linejoin="round"/>`).join('')}</svg>`; }
+function kthumb(l, done) { const f = l.figs[0];
+  if (done) return thumb(f, '', true);
+  const sol = solOf(f), [x0, y0, x1, y1] = bbox(sol), m = 0.35, vb = `${x0-m} ${y0-m} ${x1-x0+2*m} ${y1-y0+2*m}`;
+  if (l.kind === 'star') return `<svg viewBox="${vb}" aria-hidden="true">${stars(sol).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".14" fill="#fff"/>`).join('')}</svg>`;
+  if (l.kind === 'sym') { const ax = symAxis(sol); if (ax) return `<svg viewBox="${vb}" aria-hidden="true"><defs><clipPath id="hc${l.id}"><polygon points="${pts(ax.clip)}"/></clipPath></defs><g clip-path="url(#hc${l.id})">${sol.map(s => `<polygon points="${pts(s.v)}" fill="#b9dcff" stroke="#b9dcff" stroke-width=".08"/>`).join('')}</g><line x1="${ax.line[0][0]}" y1="${ax.line[0][1]}" x2="${ax.line[1][0]}" y2="${ax.line[1][1]}" stroke="#fff" stroke-width=".07" stroke-dasharray=".2 .14"/></svg>`; }
+  return thumb(f); }
+// ---------- storage ----------
+const KEY = 'tangram-booth-v1', CKEY = 'tangram-booth-creations';
+const fresh = () => ({coins: 3, done: {}, answered: [], cards: {}, grade: 'adv', best: 0, sound: true, mf: {}, cvx: false});
+let S = (() => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o.coins === 'number') return Object.assign(fresh(), o); } catch (e) {} return fresh(); })();
+const CCACHE = 'tangram-booth-cloud', OUTBOX = 'tangram-booth-outbox';
+let CRE = (() => { try { return JSON.parse(localStorage.getItem(CLOUD ? CCACHE : CKEY)) || []; } catch (e) { return []; } })();
+const AKEY = 'tangram-booth-admin';
+const ADMIN_VISIBLE = /(^|[?&#])admin(\b|=|$)/.test(location.search + location.hash);
+let A = (() => { const d = {create: true, best: 0, gbest: 0, dbest: 0}; try { return Object.assign(d, JSON.parse(localStorage.getItem(AKEY)) || {}); } catch (e) { return d; } })();
+function saveA() { try { localStorage.setItem(AKEY, JSON.stringify(A)); } catch (e) {} }
+let ADM = false, admT = 0;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (!CLOUD) localStorage.setItem(CKEY, JSON.stringify(CRE)); } catch (e) {} document.querySelectorAll('.coinN').forEach(e => e.textContent = S.coins); }
+// ---------- sound ----------
+let AC = null;
+function beep(notes) { if (!S.sound) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t0 = AC.currentTime;
+  notes.forEach(([f, t, d, type]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + t); g.gain.exponentialRampToValueAtTime(0.18, t0 + t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(g).connect(AC.destination); o.start(t0 + t); o.stop(t0 + t + d + 0.02); }); } catch (e) {} }
+const SND = {snap: () => beep([[880, 0, .08, 'triangle'], [1320, .05, .08, 'triangle']]), turn: () => beep([[520, 0, .05, 'square']]),
+  coin: () => beep([[988, 0, .1], [1319, .08, .18]]), win: () => beep([[523, 0, .15], [659, .12, .15], [784, .24, .15], [1047, .36, .35]]), no: () => beep([[220, 0, .18, 'sawtooth']])};
+// ---------- geometry ----------
+const cen = v => { let a = 0, x = 0, y = 0; for (let i = 0; i < v.length; i++) { const [x0, y0] = v[i], [x1, y1] = v[(i+1) % v.length], c = x0*y1 - x1*y0; a += c; x += (x0+x1)*c; y += (y0+y1)*c; } return [x/(3*a), y/(3*a)]; };
+const TC = {}; for (const k in TPL) { const c = cen(TPL[k]); TC[k] = TPL[k].map(p => [p[0]-c[0], p[1]-c[1]]); }
+function tf(k, ang, sx, x, y) { const r = ang*Math.PI/180, c = Math.cos(r), s = Math.sin(r), f = sx === true ? -1 : sx === false ? 1 : sx; return TC[k].map(([a, b]) => { a *= f; return [a*c - b*s + x, a*s + b*c + y]; }); }
+const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+const sameSet = (A, B, t) => A.length === B.length && A.every(p => B.some(q => dist(p, q) < t));
+const pts = v => v.map(p => p[0].toFixed(3) + ',' + p[1].toFixed(3)).join(' ');
+function poseOf(kind, v, off) { const c = cen(v); for (let a = 0; a < 360; a += 45) for (const f of [false, true]) if (sameSet(tf(kind, a + off, f, c[0], c[1]), v, 0.12)) return {ang: a + off, flip: f, x: c[0], y: c[1]}; return null; }
+function offsetOf(sol) { const o = sol.map(s => { const a = Math.atan2(s.v[1][1]-s.v[0][1], s.v[1][0]-s.v[0][0])*180/Math.PI; let r = ((a % 45) + 45) % 45; return r > 22.5 ? r - 45 : r; }).sort((a, b) => a - b); return o[Math.floor(o.length/2)]; }
+function solOf(fig) { return fig.pieces.map(([k, v]) => ({key: k, kind: k[0], v: v.map(p => [p[0], -p[1]])})); }
+// boundary vertices -> constellation stars
+function stars(sol, cornersOnly) {
+  const all = []; sol.forEach(s => s.v.forEach(p => { if (!all.some(q => dist(p, q) < 0.03)) all.push(p); }));
+  return all.filter(p => { let tot = 0;
+    for (const s of sol) { const n = s.v.length;
+      for (let i = 0; i < n; i++) { const a = s.v[i], b = s.v[(i+1) % n];
+        if (dist(a, p) < 0.03) { const pr = s.v[(i+n-1) % n], v1 = [pr[0]-a[0], pr[1]-a[1]], v2 = [b[0]-a[0], b[1]-a[1]]; tot += Math.acos(Math.max(-1, Math.min(1, (v1[0]*v2[0]+v1[1]*v2[1])/Math.hypot(...v1)/Math.hypot(...v2))))*180/Math.PI; }
+        else { const L = dist(a, b), t = ((p[0]-a[0])*(b[0]-a[0]) + (p[1]-a[1])*(b[1]-a[1]))/L/L; if (t > 0.01 && t < 0.99 && Math.abs((b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]))/L < 0.03) tot += 180; } } }
+    return tot < 355 && (!cornersOnly || Math.abs(tot - 180) > 5); });
+}
+function bbox(sol) { const xs = sol.flatMap(s => s.v.map(p => p[0])), ys = sol.flatMap(s => s.v.map(p => p[1])); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; }
+function thumb(fig, cls, color) { const sol = solOf(fig), [x0, y0, x1, y1] = bbox(sol), m = 0.35;
+  return `<svg viewBox="${x0-m} ${y0-m} ${x1-x0+2*m} ${y1-y0+2*m}" ${cls ? `class="${cls}"` : ''} aria-hidden="true">${sol.map(s => color ? `<polygon points="${pts(s.v)}" style="fill:${COL[s.key]};stroke:#0b1238" stroke-width=".06" stroke-linejoin="round"/>` : `<polygon points="${pts(s.v)}" fill="#b9dcff" stroke="#b9dcff" stroke-width=".08" stroke-linejoin="round"/>`).join('')}</svg>`; }
+// ---------- elements ----------
+const $ = id => document.getElementById(id);
+const svg = $('board'), NS = 'http://www.w3.org/2000/svg';
+const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+function show(id) { document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id)); }
+function modal(html) { $('mcard').innerHTML = html; $('modal').classList.add('on'); $('mcard').scrollTop = 0; }
+function closeModal() { $('modal').classList.remove('on'); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); }
+const say = t => `<div class="say">${catSVG()}<div>${t}</div></div>`;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const qOK = q => S.grade === 'adv' || !q[4];
+const cOK = c => S.grade === 'adv' || !c.adv;
+// ---------- home ----------
+function renderHome() {
+  $('catHero').outerHTML = catSVG().replace('<svg viewBox="-0.2 -0.2 5.8 4.5"', '<svg class="cat" id="catHero" viewBox="-1.05 -1.45 7.5 7.5"').replace('aria-hidden="true">', 'aria-hidden="true"><defs><radialGradient id="cring"><stop offset="0" stop-color="#ffffff22"/><stop offset="1" stop-color="#ffffff05"/></radialGradient></defs><circle cx="2.7" cy="2.3" r="3.6" fill="url(#cring)" stroke="#8fd3ff55" stroke-width=".12"/>');
+  let h = '';
+  for (let t = 1; t <= 5; t++) {
+    const ls = LEVELS.filter(l => l.level === t), d = ls.filter(l => S.done[l.n]).length;
+    const ac = TAC[t], cs = cst(t);
+    h += `<div class="tier" style="--ac:${ac}"><h2><span class="orb"></span>${TIERN[t]}<span class="zone">${TZONE[t]}</span><span class="stars">${'★'.repeat(t)}${'☆'.repeat(5-t)}</span>${cs}<small>${d}/${ls.length} 關</small><span class="bar"><i style="width:${100*d/ls.length}%"></i></span></h2><div class="grid">` +
+      ls.map(l => { const s = S.done[l.n] || 0; return `<button class="tile${s ? ' done' : ''}" data-n="${l.n}">${thumb(l.figs[0], '', !!s)}${s ? '<span class="nb">✓</span>' : ''}<b>第 ${l.n} 關</b><span>${l.title.replace('七巧板悖論：', '悖論：')}</span><i>${s ? '★'.repeat(s) + '☆'.repeat(3-s) : ''}</i></button>`; }).join('') + '</div></div>';
+  }
+  $('tiers').innerHTML = h;
+  $('themes').innerHTML = renderThemes();
+  $('tiers').hidden = TAB !== 'lv'; $('themes').hidden = TAB !== 'th';
+  document.querySelectorAll('#tabSeg button').forEach(b => b.classList.toggle('on', b.dataset.t === TAB));
+  document.querySelectorAll('#gradeSeg button').forEach(b => b.classList.toggle('on', b.dataset.g === S.grade));
+  $('soundBtn').textContent = '音效：' + (S.sound ? '開' : '關');
+  $('gBestTxt').textContent = A.gbest ? `攤位最高紀錄：${A.gbest} 分` : '剪影慢慢出現，越早猜到越高分';
+  $('rushBest').textContent = A.best ? `攤位最高紀錄：${A.best} 關` : '能過幾關？';
+  $('createBtn').disabled = !A.create && !ADM; $('createSub').textContent = A.create || ADM ? '拼出自己的圖形，出題給別人' : '暫停開放中';
+  $('admBar').hidden = !ADM;
+  $('galN').textContent = CRE.length ? `已有 ${CRE.length} 個作品` : '還沒有作品，先去創作吧';
+  $('adminBtn').hidden = !ADMIN_VISIBLE && !ADM;
+  if (CLOUD && (A.create || ADM)) $('createSub').textContent = '拼出圖形來投稿，審核通過就會公開';
+  $('cardN').textContent = `${CARDS.filter(c => S.cards[c.id]).length}/${CARDS.length}`;
+  save();
+}
+$('tiers').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) start(LEVELS.find(l => l.n === +b.dataset.n)); });
+$('gradeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.grade = b.dataset.g; renderHome(); } });
+$('soundBtn').onclick = () => { S.sound = !S.sound; renderHome(); SND.coin(); };
+// ---------- game ----------
+let G = null;
+function start(L, mode) {
+  G = {L, mode: mode || 'level', stage: 0, t0: Date.now(), last: Date.now(), used: {}, big: false, free: false, freeUsed: 0, best: 0};
+  if (G.mode === 'rush') { G.rushEnd = Date.now() + 180000; G.solved = G.solved || 0; }
+  show('play'); loadStage(); tick();
+}
+function setTools() {
+  const c = G.mode === 'create';
+  $('hintBtn').hidden = c; $('saveBtn').hidden = !c; $('quizPlay').hidden = c || G.mode === 'rush' || G.mode === 'guess'; $('skipBtn').hidden = G.mode !== 'rush';
+  $('timer').classList.toggle('rush', G.mode === 'rush');
+}
+function loadStage() {
+  $('toast').classList.remove('on');
+  const L = G.L;
+  if (G.mode === 'create') { G.sol = []; G.bb = [0, 0, 7, 5.5]; G.off = 0; }
+  else { const F = L.figs[G.stage]; G.sol = solOf(F); G.bb = bbox(G.sol); G.off = offsetOf(G.sol); for (const s of G.sol) s.pose = poseOf(s.kind, s.v, G.off); G.stars = stars(G.sol); }
+  G.pieces = (L.keys || KEYS).map(k => ({key: k, kind: k[0], ang: G.off, flip: false, x: 0, y: 0, home: true}));
+  G.bigKind = G.sol.some(s => s.kind === 'L') ? 'L' : (['M', 'P', 'Q', 'S'].find(k => G.sol.some(s => s.kind === k)) || 'L');
+  G.axis = L.kind === 'sym' && G.mode !== 'create' ? symAxis(G.sol) : null;
+  if (L.kind === 'multi' && G.mode !== 'create') { G.syms = symsOf(G.sol); G.found = (S.mf[L.id] || []).map(f => f.map(([kind, v]) => ({kind, v})));
+    const reps = L.reps.map(r => solOf({pieces: r})), nf = reps.find(r => !G.found.some(f => samePl(f, r, G.syms)));
+    if (nf) { G.sol = nf; for (const s of G.sol) s.pose = poseOf(s.kind, s.v, G.off); } }
+  const F = L.figs ? L.figs[G.stage] : null;
+  $('ptitle').innerHTML = G.mode === 'create' ? '自由創作<small>用 7 片拼出你自己的圖形，完成後可以存起來出題給別人</small>'
+    : G.mode === 'rush' ? `限時挑戰・${esc(L.title)}<small>已過 ${G.solved} 關</small>`
+    : G.mode === 'guess' ? `猜猜我是誰・${esc(L.title)}<small>拼出來可以再加分！第 ${GU.round}/${GU.total} 題</small>`
+    : L.group ? `${L.group.name}・${esc(L.title)}<small>${L.kind === 'multi' ? `已找到 ${G.found.length}/${L.N} 種拼法` : `第 ${L.group.levels.indexOf(L) + 1} 關`}</small>`
+    : `${L.n ? `第 ${L.n} 關・` : ''}${esc(L.title)}<small>${L.level ? `${'★'.repeat(L.level)}${'☆'.repeat(5-L.level)} ${TIERN[L.level]}` : `玩家出題${L.by ? `・出題者：${esc(L.by)}` : ''}`}${L.figs.length > 1 ? `　圖形${F.label}（${G.stage+1}/2）` : ''}</small>`;
+  $('pins').textContent = G.mode === 'guess' ? '用一整套七巧板把它拼出來，越快加越多分！' : G.mode === 'create' ? '拖曳、轉動拼片，拼出任何你想得到的圖形。7 片都要用上，而且不能重疊。'
+    : L.figs.length > 1 ? `先拼出圖形「${F.label}」。7 片都要用上，不能重疊。` : (L.ins || '用一整套七巧板拼出下面的圖形。7 片都要用上，而且不能重疊。');
+  $('stag').textContent = F && F.label || '';
+  G.sel = null; setTools(); layout(); updateTools();
+}
+function layout() {
+  const W = svg.clientWidth || 800, H = svg.clientHeight || 600, [x0, y0, x1, y1] = G.bb, fw = x1-x0, fh = y1-y0, m = 0.8, cell = 2.7;
+  const right = {w: fw + 2*m + 2*cell + 0.4, h: Math.max(fh + 2*m, 4*cell)}, below = {w: Math.max(fw + 2*m, 4*cell), h: fh + 2*m + 2*cell + 0.2};
+  const sR = Math.min(W/right.w, H/right.h), sB = Math.min(W/below.w, H/below.h), useR = sR >= sB, box = useR ? right : below, sc = useR ? sR : sB;
+  const vw = W/sc, vh = H/sc, ox = x0 - m - (vw - box.w)/2, oy = y0 - m - (vh - box.h)/2;
+  svg.setAttribute('viewBox', `${ox} ${oy} ${vw} ${vh}`); G.view = [ox, oy, vw, vh, sc];
+  G.slots = [];
+  for (let i = 0; i < 7; i++) { const c = useR ? i % 2 : i % 4, r = useR ? Math.floor(i/2) : Math.floor(i/4);
+    G.slots.push(useR ? [x1 + m + 0.4 + cell*(c + 0.5), y0 - m + (box.h - 4*cell)/2 + cell*(r + 0.5)] : [x0 - m + (box.w - 4*cell)/2 + cell*(c + 0.5), y1 + m + 0.2 + cell*(r + 0.5)]); }
+  G.tray = useR ? [x1 + m, -1e9] : [-1e9, y1 + m];
+  G.pieces.forEach((p, i) => { if (p.home) { p.x = G.slots[i][0]; p.y = G.slots[i][1]; } });
+  const fx = $('fx'); fx.width = fx.clientWidth * devicePixelRatio; fx.height = fx.clientHeight * devicePixelRatio;
+  draw();
+}
+const verts = p => tf(p.kind, p.ang, p.flip, p.x, p.y);
+function draw() {
+  svg.innerHTML = `<defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".05" result="d"/><feGaussianBlur in="d" stdDeviation=".12" result="b"/><feFlood flood-color="#8fd3ff"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".12" dy=".22" stdDeviation=".12" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+  { const [ox, oy, vw, vh] = G.view, gt = mk('g', {}, svg);
+    if (G.tray) { const tx = Math.max(G.tray[0], ox) , ty = Math.max(G.tray[1], oy); mk('rect', {x: tx + 0.15, y: ty + 0.15, width: ox + vw - tx - 0.3, height: oy + vh - ty - 0.3, rx: 0.5, fill: '#ffffff08', stroke: '#8fd3ff33', 'stroke-width': 0.03, 'stroke-dasharray': '0.2 0.15'}, gt); }
+    if (G.mode !== 'create') { const gd = mk('g', {opacity: .22}, gt); for (let x = Math.ceil(ox); x < ox + vw; x++) for (let y = Math.ceil(oy); y < oy + vh; y++) if (x < G.tray[0] - 0.3 && y < G.tray[1] - 0.3) mk('circle', {cx: x, cy: y, r: .025, fill: '#c7d2fe'}, gd); } }
+  if (G.mode === 'create') { const [ox, oy, vw, vh] = G.view, g = mk('g', {opacity: .5}, svg); for (let x = Math.ceil(ox); x < ox + vw; x++) for (let y = Math.ceil(oy); y < oy + vh; y++) if (!G.tray || x < G.tray[0] && y < G.tray[1]) mk('circle', {cx: x, cy: y, r: .04, fill: '#8fd3ff'}, g); }
+  else {
+    const kind = G.L.kind, starOnly = kind === 'star' && !G.done, half = G.axis && !G.done;
+    const g0 = mk('g', {filter: 'url(#glow)'}, svg);
+    if (half) { const cp = mk('clipPath', {id: 'halfc'}, svg.querySelector('defs')); mk('polygon', {points: pts(G.axis.clip)}, cp); g0.setAttribute('clip-path', 'url(#halfc)'); }
+    if (!starOnly || G.used[1]) for (const s of G.sol) mk('polygon', {points: pts(s.v), fill: '#1a2b6e', stroke: '#1a2b6e', 'stroke-width': 0.07, 'stroke-linejoin': 'round', opacity: starOnly ? .45 : 1}, g0);
+    if (half) { const [a, b] = G.axis.line; mk('line', {x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#a5f3fc', 'stroke-width': .06, 'stroke-dasharray': '.22 .14', class: 'glowL'}, svg); }
+    const gs = mk('g', {}, svg);
+    G.stars.filter(p => !half || G.axis.side(p) > -0.05).forEach((p, i) => mk('circle', {cx: p[0], cy: p[1], r: starOnly ? .12 : .075, fill: '#fff', class: 'twk', style: `animation-delay:${(i*0.37)%2.4}s` + (starOnly ? ';filter:drop-shadow(0 0 .12px #fff)' : '')}, gs));
+    const gh = mk('g', {}, svg);
+    if (G.used[4]) for (const s of G.sol) mk('polygon', {points: pts(s.v), fill: 'none', stroke: '#ffffff', 'stroke-width': 0.05, 'stroke-dasharray': '0.15 0.1', opacity: 0.9}, gh);
+    if (G.used[2]) for (const s of G.sol) if (s.kind === G.bigKind) mk('polygon', {points: pts(s.v), fill: '#ffd16633', stroke: '#ffd166', 'stroke-width': 0.09, 'stroke-dasharray': '0.25 0.12', class: 'glowL'}, gh);
+  }
+  G.gp = mk('g', {}, svg);
+  for (const p of G.pieces) { p.el = mk('polygon', {class: 'piece', fill: COL[p.key], 'stroke-linejoin': 'round'}, G.gp); p.el.dataset.k = p.key; place(p); }
+  if (G.sel) G.gp.appendChild(G.sel.el);
+}
+function place(p, lifted) { const sel = p === G.sel; p.el.setAttribute('points', pts(verts(p))); p.el.setAttribute('stroke', sel ? '#ffffff' : '#0b1238'); p.el.setAttribute('stroke-width', sel ? 0.08 : 0.04); if (lifted) p.el.setAttribute('filter', 'url(#lift)'); else p.el.removeAttribute('filter'); }
+function toWorld(e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
+let drag = null;
+svg.addEventListener('pointerdown', e => {
+  const k = e.target.dataset && e.target.dataset.k; if (!k || !G || G.lock) return;
+  const p = G.pieces.find(q => q.key === k), w = toWorld(e);
+  select(p); G.gp.appendChild(p.el);
+  drag = {p, sx: w[0], sy: w[1], px: p.x, py: p.y, t: Date.now(), moved: 0}; svg.setPointerCapture(e.pointerId); e.preventDefault();
+});
+svg.addEventListener('pointermove', e => { if (!drag) return; const w = toWorld(e), p = drag.p; p.x = drag.px + w[0] - drag.sx; p.y = drag.py + w[1] - drag.sy; drag.moved = Math.max(drag.moved, Math.hypot(w[0]-drag.sx, w[1]-drag.sy)); if (drag.moved > .12) { p.home = false; place(p, true); } });
+function endDrag() { if (!drag) return; const p = drag.p; if (drag.moved < 0.12 && Date.now() - drag.t < 350) { p.x = drag.px; p.y = drag.py; p.home = false; turn(p, 45); } else settle(p); drag = null; }
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+function select(p) { const o = G.sel; G.sel = p; if (o) place(o); place(p); updateTools(); }
+function turn(p, d) { p.ang += d; SND.turn(); settle(p, true); }
+function settle(p, quiet) {
+  if (p.x > G.tray[0] && p.y > G.tray[1]) { p.home = true; const i = G.pieces.indexOf(p); p.x = G.slots[i][0]; p.y = G.slots[i][1]; place(p); return; }
+  p.home = false;
+  const V = verts(p), cand = G.sol.flatMap(s => s.v).concat(G.stars ? [] : []).concat(...G.pieces.filter(q => q !== p && !q.home).map(verts));
+  let best = null;
+  for (const a of V) for (const b of cand) { const d = dist(a, b); if (d < 0.38 && (!best || d < best.d)) best = {d, dx: b[0]-a[0], dy: b[1]-a[1]}; }
+  if (best) { p.x += best.dx; p.y += best.dy; if (!quiet) SND.snap(); flash(p); }
+  place(p); if (G.mode !== 'create') { progress(); check(); }
+}
+function flash(p) { p.el.animate && p.el.animate([{opacity: .5}, {opacity: 1}], {duration: 220}); }
+function matchedCount() { let n = 0; const used = new Set(); for (const s of G.sol) { const q = G.pieces.find(p => !used.has(p) && p.kind === s.kind && !p.home && sameSet(verts(p), s.v, 0.15)); if (q) { used.add(q); n++; } } return n; }
+function progress() { const n = matchedCount(); if (n > G.best) { G.best = n; G.last = Date.now(); G.free = false; updateTools(); } }
+function updateTools() { ['rotL','rotR','flip'].forEach(id => $(id).disabled = !G || !G.sel); const b = $('hintBtn'); b.classList.toggle('free', !!(G && G.free)); b.textContent = G && G.free ? '免費提示！' : '提示'; }
+$('rotL').onclick = () => G.sel && turn(G.sel, -45);
+$('rotR').onclick = () => G.sel && turn(G.sel, 45);
+$('flip').onclick = () => { if (G.sel) { G.sel.flip = !G.sel.flip; SND.turn(); settle(G.sel, true); } };
+$('tidy').onclick = () => { G.pieces.forEach((p, i) => { p.home = true; p.ang = G.off; p.flip = false; p.x = G.slots[i][0]; p.y = G.slots[i][1]; place(p); }); };
+// ---------- raster checks ----------
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+function raster(bb, polysT, polysP) {
+  const sc = 30, [x0, y0, x1, y1] = bb, m = 0.5, W = Math.ceil((x1-x0+2*m)*sc), H = Math.ceil((y1-y0+2*m)*sc); cv.width = W; cv.height = H;
+  const path = v => { cx.beginPath(); v.forEach((p, i) => cx[i ? 'lineTo' : 'moveTo']((p[0]-x0+m)*sc, (p[1]-y0+m)*sc)); cx.closePath(); };
+  let T = null;
+  if (polysT) { cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; polysT.forEach(v => { path(v); cx.fill(); }); T = cx.getImageData(0, 0, W, H).data; }
+  cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = 'rgb(90,90,90)'; polysP.forEach(v => { path(v); cx.fill(); }); cx.globalCompositeOperation = 'source-over';
+  return [T, cx.getImageData(0, 0, W, H).data];
+}
+function check() {
+  if (G.pieces.some(p => p.home) || G.done) return;
+  const [x0, y0, x1, y1] = G.bb, m = .5, V = G.pieces.map(verts);
+  if (V.some(v => v.some(q => q[0] < x0-m || q[0] > x1+m || q[1] < y0-m || q[1] > y1+m))) return;
+  const [T, P] = raster(G.bb, G.sol.map(s => s.v), V);
+  let tg = 0, miss = 0, out = 0, over = 0;
+  for (let i = 0; i < T.length; i += 4) { const t = T[i] > 128, v = P[i]; if (t) { tg++; if (v < 40) miss++; } else if (v > 60) out++; if (v > 140) over++; }
+  if (miss < 0.03*tg && out < 0.03*tg && over < 0.03*tg) win();
+}
+// ---------- confetti ----------
+function confetti() {
+  const c = $('fx'), g = c.getContext('2d'), W = c.width, H = c.height, cols = Object.values(COL).concat(['#ffffff', '#ffd166']);
+  const ps = Array.from({length: 90}, () => ({x: W/2 + (Math.random()-.5)*W*.3, y: H*.45, vx: (Math.random()-.5)*W*.018, vy: -Math.random()*H*.022 - H*.006, r: (Math.random()*6 + 4)*devicePixelRatio, a: Math.random()*6, c: cols[Math.floor(Math.random()*cols.length)]}));
+  const t0 = performance.now();
+  const star = (x, y, r, a) => { g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r*.45 : r, t = a + i*Math.PI/5; g.lineTo(x + rr*Math.cos(t), y + rr*Math.sin(t)); } g.closePath(); g.fill(); };
+  const step = now => { const k = (now - t0)/1600; g.clearRect(0, 0, W, H); if (k > 1) return;
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += H*.0009; p.a += .1; g.globalAlpha = 1 - k; g.fillStyle = p.c; star(p.x, p.y, p.r, p.a); }); g.globalAlpha = 1; requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+// ---------- win ----------
+function win() {
+  if (G.L.kind === 'multi' && G.mode === 'level') { const cur = G.pieces.map(p => ({kind: p.kind, v: verts(p)}));
+    if (G.found.some(f => samePl(f, cur, G.syms))) { SND.no(); toast('這種拼法已經找過了！轉一轉、翻一翻算同一種，換個拼法吧'); return; }
+    G.found.push(cur); }
+  G.done = true; G.sel = null; draw(); SND.win(); confetti();
+  if (G.mode === 'rush') { G.solved++; S.coins += 1; save(); toast(`過關！＋1 枚，已過 ${G.solved} 關`); setTimeout(nextRush, 900); return; }
+  if (G.stage + 1 < G.L.figs.length) { toast(`圖形${G.L.figs[G.stage].label}完成！接著拼圖形${G.L.figs[G.stage+1].label}`); setTimeout(() => { G.stage++; G.done = false; G.best = 0; loadStage(); }, 1100); return; }
+  if (G.mode === 'guess') { const t = (Date.now() - G.t0)/1000, bonus = Math.max(10, 60 - Math.floor(t/3)); GU.score += bonus; S.coins += 1; save();
+    setTimeout(() => { modal(`<h3>拼出來了！</h3><div class="big">＋${bonus}</div>${say(`用了 ${fmt(t)}，拼圖加分 ${bonus} 分，再送你 1 枚智慧幣。目前總分 <b>${GU.score}</b> 分。`)}<div class="acts"><button class="goldb" data-a="gnext">${GU.round >= GU.total ? '看總分' : '下一題 ›'}</button></div>`); SND.coin(); }, 600); return; }
+  if (G.L.kind === 'multi') return multiWin();
+  const t = (Date.now() - G.t0)/1000, par = (50 + 35*(G.L.level || 2)) * G.L.figs.length;
+  let st = 3; if (G.big) st--; if (t > par) st--; st = Math.max(1, st);
+  let extra = '';
+  if (dk(G.L)) { S.done[dk(G.L)] = Math.max(S.done[dk(G.L)] || 0, st); }
+  if (!S.cvx && CVX.flatMap(c => c[1]).every(n => S.done[n]) && CVX.flatMap(c => c[1]).includes(G.L.n)) { S.cvx = true; S.coins += 5; extra = '<div class="htext" style="text-align:center"><b>13 種凸多邊形全部收集完成！</b>額外獲得 5 枚智慧幣。你親手驗證了 1942 年的數學定理！</div>'; }
+  S.coins += st; save();
+  const note = G.L.note && !G.L.note.startsWith('這是七巧板的古典名題之一') ? G.L.note : '';
+  const nx = G.L.group ? G.L.next : G.L.n && LEVELS.find(l => l.n === G.L.n + 1); G.nextL = nx;
+  const note2 = S.grade === 'elem' ? note.replace('——這就是 √2！', '。') : note;
+  const isPara = G.L.kind === 'para';
+  setTimeout(() => {
+    modal(`<h3>${isPara ? '兩個都拼出來了！' : '過關！'}</h3><div class="big">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div>
+      <p style="text-align:center">用時 ${fmt(t)}　獲得 <b>${st}</b> 枚智慧幣</p>
+      ${isPara ? `${say('兩個圖形用的是同一副七巧板，面積都是 8 格。那「多出來」或「少掉」的那一塊，到底跑去哪裡了？看看動畫：')}<svg class="anim" id="anim"></svg><div class="acts" style="justify-content:center;margin-top:0"><button class="glass" data-a="replay">再播一次</button></div><details><summary style="cursor:pointer;font-weight:700">看文字說明</summary><div class="htext">${note}</div></details>`
+        : note2 ? say(note2) : ''}${extra}
+      <div class="acts"><button class="glass" data-a="home">回首頁</button>${nx ? `<button class="goldb" data-a="next">下一關 ›</button>` : ''}</div>`);
+    SND.coin(); if (isPara) paraAnim();
+  }, 600);
+}
+function multiWin() {
+  const L = G.L, k = G.found.length, N = L.N;
+  S.mf[L.id] = G.found.map(f => f.map(s => [s.kind, s.v.map(p => [+p[0].toFixed(3), +p[1].toFixed(3)])]));
+  const st = N === 1 || k >= Math.min(3, N) ? 3 : k >= 2 ? 2 : 0; if (st) S.done[L.id] = Math.max(S.done[L.id] || 0, st);
+  S.coins += 1; save(); G.nextL = L.next;
+  const msg = N === 1 ? '正方形只有 <b>1 種</b>拼法！不管怎麼轉、怎麼翻，最後都是同一種。數學家用電腦把所有可能一一檢查過了。'
+    : k === N ? `太厲害了！全部 <b>${N} 種</b>拼法都被你找到了。`
+    : k === 1 ? `找到第 1 種了！這個圖形一共有 ${N} 種拼法，再找 1 種不一樣的就過關。<br>提示：試試把某幾片「換個位置」，例如兩片小三角形可以拼成跟正方形一樣大的形狀。`
+    : `找到第 ${k} 種了！一共有 ${N} 種，${k >= Math.min(3, N) ? '已經拿到三顆星。' : '已經過關，再找 1 種可以拿到三顆星。'}還想挑戰全部找出來嗎？`;
+  setTimeout(() => { modal(`<h3>${k === N ? '全部找到了！' : `找到第 ${k} 種拼法`}</h3><div class="big">${st ? '★'.repeat(st) + '☆'.repeat(3-st) : `${k}/${N}`}</div>${say(msg)}
+    <div class="mfound">${G.found.map((f, i) => `<div>${plSVG(f)}<span>第 ${i+1} 種</span></div>`).join('')}</div>
+    <div class="acts"><button class="glass" data-a="home">回首頁</button>${k < N ? '<button class="goldb" data-a="mmore">再找一種</button>' : ''}${st && L.next ? '<button class="goldb" data-a="next">下一關 ›</button>' : ''}</div>`); SND.coin(); }, 600);
+}
+const fmt = t => `${Math.floor(t/60)}:${String(Math.floor(Math.max(0, t)%60)).padStart(2, '0')}`;
+function tick() {
+  if (!G) return;
+  if ($('play').classList.contains('on')) {
+    if (G.mode === 'rush') { const left = (G.rushEnd - Date.now())/1000; $('timer').textContent = fmt(left); if (left <= 0) { endRush(); return; } }
+    else if (G.mode === 'create') $('timer').textContent = '';
+    else { $('timer').textContent = fmt((Date.now() - G.t0)/1000); if (!G.free && Date.now() - G.last > 75000 && G.freeUsed < 3 && !G.done) { G.free = true; updateTools(); toast('卡住了嗎？七巧貓送你一次免費提示'); } }
+  }
+  clearTimeout(tick.t); tick.t = setTimeout(tick, 500);
+}
+// ---------- paradox animation ----------
+let AN = null;
+function paraAnim() {
+  const el = $('anim'); if (!el) return; cancelAnimationFrame(AN);
+  const A = solOf(G.L.figs[0]), B = solOf(G.L.figs[1]), ba = bbox(A), bb = bbox(B), dx = ba[0]-bb[0], dy = ba[1]-bb[1];
+  B.forEach(s => s.v = s.v.map(p => [p[0]+dx, p[1]+dy]));
+  const oa = offsetOf(A), ob = offsetOf(B), used = new Set(), pairs = [];
+  for (const s of A) { const t = B.filter(q => q.kind === s.kind && !used.has(q)).sort((p, q) => dist(cen(p.v), cen(s.v)) - dist(cen(q.v), cen(s.v)))[0]; used.add(t);
+    const pa = poseOf(s.kind, s.v, oa), pb = poseOf(t.kind, t.v, ob); if (pa && pb) { let da = ((pb.ang - pa.ang) % 360 + 540) % 360 - 180; pairs.push({k: s.key, kind: s.kind, pa, pb, da}); } }
+  const all = bbox(A.concat(B)), m = .5; el.setAttribute('viewBox', `${all[0]-m} ${all[1]-m-.6} ${all[2]-all[0]+2*m} ${all[3]-all[1]+2*m+.6}`);
+  const ghost = (S2, c) => S2.map(s => `<polygon points="${pts(s.v)}" fill="none" stroke="${c}" stroke-width=".05" stroke-dasharray=".12 .08" stroke-linejoin="round"/>`).join('');
+  el.innerHTML = `<g>${ghost(A, '#8fd3ff88')}${ghost(B, '#ffd16688')}</g><g id="ap"></g><text id="al" x="${all[0]}" y="${all[1]-.3}" fill="#fff" font-size=".42" font-weight="900">甲</text>`;
+  const ap = el.querySelector('#ap'), al = el.querySelector('#al'), polys = pairs.map(p => mk('polygon', {fill: COL[p.k], stroke: '#0b1238', 'stroke-width': .04, 'stroke-linejoin': 'round'}, ap));
+  const t0 = performance.now(), D = 5200;
+  const frame = now => { const T = ((now - t0) % D)/D, k = T < .25 ? 0 : T < .55 ? (T - .25)/.3 : T < .8 ? 1 : 1 - (T - .8)/.2 * 0, e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2;
+    const kk = T >= .8 ? 1 : e; al.textContent = kk < .5 ? '甲' : '乙'; al.setAttribute('fill', kk < .5 ? '#8fd3ff' : '#ffd166');
+    pairs.forEach((p, i) => { const fa = p.pa.flip ? -1 : 1, fb = p.pb.flip ? -1 : 1, sx = fa === fb ? fa : fa*Math.cos(Math.PI*kk);
+      polys[i].setAttribute('points', pts(tf(p.kind, p.pa.ang + p.da*kk, Math.abs(sx) < .02 ? .02 : sx, p.pa.x + (p.pb.x - p.pa.x)*kk, p.pa.y + (p.pb.y - p.pa.y)*kk))); });
+    if (T > .97 && G.animOnce) return; AN = requestAnimationFrame(frame); };
+  AN = requestAnimationFrame(frame);
+}
+// ---------- hints ----------
+const HINTS = [null,
+  {name: '觀察提示', desc: '七巧貓用一段話，引導你觀察圖形', cost: 1},
+  {name: '大三角形在哪？', desc: '在圖形上亮出兩片大三角形的位置', cost: 2},
+  {name: '幫我放一片', desc: '自動把一片放到正確的位置（可重複）', cost: 2},
+  {name: '偷看全部分線', desc: '在圖形上畫出每一片的分界線', cost: 5}];
+function hintText() { let h = G.L.hint ? G.L.hint.slice() : ['先從最大的兩片大三角形開始：它們合起來佔了整個圖形的一半。', '找找看圖形裡最長、最直的那條邊，大三角形的邊常常就在那裡。'];
+  if (S.grade === 'elem') h = h.map(t => t.replace('大三角形的直角邊長 2、斜邊長 2√2（約 2.83），找找看圖形裡哪條邊這麼長。', '大三角形的直角邊，是正方形那片邊長的 2 倍。找找看圖形裡哪條邊這麼長。').replace('七巧板的角只有 45°、90°、135° 三種，先數數看這個圖形每個角是幾度。', '七巧板的角只有三種大小：直角、比直角小一半的角、比直角大一半的角。')); return h; }
+function hintInfo(i) { const h = Object.assign({}, HINTS[i]);
+  if (i === 2 && G.bigKind !== 'L') { h.name = '最大那片在哪？'; h.desc = '在圖形上亮出最大的那片拼片的位置'; }
+  if (i === 1 && G.L.kind === 'star') h.desc = '七巧貓的引導，還會讓星座的剪影淡淡浮現';
+  if (i === 4 && G.axis) h.desc = '在整個圖形（包括鏡子另一邊）畫出每一片的分界線';
+  return h; }
+function hintPanel() {
+  const rows = [1, 2, 3, 4].map(i => { const h = hintInfo(i), done = G.used[i] && i !== 3, c = G.free ? 0 : h.cost;
+    return `<div class="hrow${done ? ' used' : ''}"><div><b>${h.name}</b><span>${h.desc}${i === 4 && !done ? '；也可以讀一張知識卡、答對 2 題來解鎖' : ''}</span></div>${i === 4 && !done ? `<button class="glass" data-k="hint">用知識卡解鎖</button>` : ''}<button class="goldb" data-h="${i}" ${done || S.coins < c ? 'disabled' : ''}>${done ? '已使用' : c ? `${c} 枚` : '免費'}</button></div>`; }).join('');
+  modal(`<h3>提示</h3>${say(G.used[1] ? hintText().join('<br><br>') : G.free ? '這次提示免費！選一個吧。' : `你有 ${S.coins} 枚智慧幣。不夠的話，可以過關或答題來賺喔。`)}${rows}
+    <div class="acts">${G.mode === 'rush' ? '' : '<button class="glass" data-a="quiz">答題賺幣</button>'}<button class="goldb" data-a="close">回去拼</button></div>`);
+}
+function useHint(i) {
+  const c = G.free ? 0 : HINTS[i].cost; if (S.coins < c) return;
+  S.coins -= c; if (G.free) { G.free = false; G.freeUsed++; G.last = Date.now(); } save();
+  G.used[i] = (G.used[i] || 0) + 1; if (i >= 2) G.big = true;
+  if (i === 3) { placeOne(); closeModal(); } else if (i === 1) { draw(); hintPanel(); } else { draw(); closeModal(); toast(i === 2 ? (G.bigKind === 'L' ? '黃色虛線就是兩片大三角形的位置' : '黃色虛線就是最大那片的位置') : '白色虛線是每一片的分界線'); }
+  updateTools();
+}
+function placeOne() {
+  const order = ['L', 'L', 'M', 'Q', 'P', 'S', 'S'], used = new Set();
+  const ok = G.sol.map(s => { const q = G.pieces.find(p => !used.has(p) && p.kind === s.kind && !p.home && sameSet(verts(p), s.v, 0.15)); if (q) used.add(q); return !!q; });
+  const todo = G.sol.map((s, i) => ({s, i})).filter(o => !ok[o.i] && o.s.pose).sort((a, b) => order.indexOf(a.s.kind) - order.indexOf(b.s.kind));
+  if (!todo.length) { toast('每一片都已經放對了！'); return; }
+  const s = todo[0].s, p = G.pieces.filter(q => q.kind === s.kind && !used.has(q)).sort((a, b) => b.home - a.home)[0];
+  const from = {x: p.x, y: p.y, ang: p.ang}, to = s.pose, t0 = performance.now();
+  p.home = false; p.flip = to.flip; G.gp.appendChild(p.el); G.lock = true;
+  const step = now => { const k = Math.min(1, (now - t0)/650), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2;
+    p.x = from.x + (to.x - from.x)*e; p.y = from.y + (to.y - from.y)*e; p.ang = from.ang + (to.ang - from.ang)*e; place(p, k < 1);
+    if (k < 1) requestAnimationFrame(step); else { G.lock = false; p.ang = to.ang; place(p); SND.snap(); progress(); check(); } };
+  requestAnimationFrame(step);
+}
+$('hintBtn').onclick = () => hintPanel();
+// ---------- quiz ----------
+function quiz() {
+  let pool = QUIZ.map((q, i) => i).filter(i => qOK(QUIZ[i]) && !S.answered.includes(i));
+  if (!pool.length) { S.answered = []; pool = QUIZ.map((q, i) => i).filter(i => qOK(QUIZ[i])); }
+  const i = pool[Math.floor(Math.random()*pool.length)], [q, opts] = QUIZ[i], order = opts.map((o, j) => j).sort(() => Math.random() - .5);
+  modal(`<h3>答題賺智慧幣</h3><div class="qref">${REF}<span>參考圖：一副七巧板<br>正方形那片的邊長＝1<br>小三角形的直角邊也＝1</span></div><p style="font-size:19px;font-weight:700">${q}</p><div class="opts">${order.map(j => `<button data-q="${i}" data-o="${j}">${opts[j]}</button>`).join('')}</div><div id="qres"></div>
+    <div class="acts"><button class="glass" data-a="close">回去</button></div>`);
+}
+function answer(i, j, btn) {
+  const [, , ans, why] = QUIZ[i], right = j === ans;
+  document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (+b.dataset.o === ans) b.classList.add('right'); });
+  if (!right) { btn.classList.add('wrong'); SND.no(); } else SND.coin();
+  S.answered.push(i); if (right) S.coins += 1; save();
+  $('qres').innerHTML = `${say(`<b>${right ? '答對了！＋1 枚智慧幣' : '差一點！'}</b><br>${why}`)}<div class="acts"><button class="goldb" data-a="quiz">再答一題</button></div>`;
+}
+$('quizHome').onclick = quiz; $('quizPlay').onclick = quiz;
+// ---------- knowledge cards ----------
+let K = null;
+function cardList() {
+  const n = CARDS.filter(c => S.cards[c.id]).length;
+  modal(`<h3>知識卡收集 ${n}/${CARDS.length}</h3>${say('讀一張卡片、答對 2 題就能收集它。第一次收集每張可以得到 3 枚智慧幣！')}
+    <div class="kgrid">${CARDS.map((c, i) => `<button class="ktile${S.cards[c.id] ? ' got' : ''}" data-kc="${i}" ${cOK(c) ? '' : 'disabled style="opacity:.4"'}><b>${i + 1}</b><span>${c.title}</span><i>${S.cards[c.id] ? '已收集' : cOK(c) ? '未收集' : '國中以上'}</i></button>`).join('')}</div>
+    <div class="acts"><button class="goldb" data-a="close">關閉</button></div>`);
+}
+function openCard(i, purpose) {
+  K = {c: CARDS[i], q: 0, ok: 0, purpose};
+  modal(`<h3>知識卡：${K.c.title}</h3>${K.c.text.map(t => `<p>${t}</p>`).join('')}
+    <p class="muted">讀完以後要回答 2 個問題，答案都在這張卡片裡。</p><div class="acts"><button class="glass" data-a="kswap">換一張</button><button class="goldb" data-a="kq">讀完了，開始作答</button></div>`);
+}
+function cardQ() { const [q, opts] = K.c.qs[K.q], order = opts.map((o, j) => j).sort(() => Math.random() - .5);
+  modal(`<h3>知識卡：${K.c.title}（第 ${K.q + 1}/2 題）</h3><p style="font-size:19px;font-weight:700">${q}</p><div class="opts">${order.map(j => `<button data-ko="${j}">${opts[j]}</button>`).join('')}</div><div id="qres"></div>`); }
+function cardA(j, btn) {
+  const [, , ans, why] = K.c.qs[K.q], right = j === ans;
+  document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (+b.dataset.ko === ans) b.classList.add('right'); });
+  if (!right) { btn.classList.add('wrong'); SND.no(); } else { K.ok++; SND.coin(); }
+  const last = K.q === 1;
+  $('qres').innerHTML = `${say(`<b>${right ? '答對了！' : '差一點！'}</b><br>${why}`)}<div class="acts"><button class="goldb" data-a="${last ? 'kdone' : 'knext'}">${last ? '看結果' : '下一題'}</button></div>`;
+}
+function cardDone() {
+  const pass = K.ok === 2, first = pass && !S.cards[K.c.id];
+  if (pass) { S.cards[K.c.id] = true; if (first) S.coins += 3; save(); }
+  let msg = pass ? `兩題都答對，收集到「${K.c.title}」${first ? '，獲得 <b>3 枚</b>智慧幣' : ''}！` : '這次沒有全對。可以再讀一次，或換一張卡片挑戰。';
+  if (pass && K.purpose === 'hint' && G) { G.used[4] = 1; G.big = true; draw(); msg += '<br>已經幫你解鎖「偷看全部分線」，白色虛線就是每一片的分界線。'; }
+  modal(`<h3>${pass ? '挑戰成功' : '再試一次'}</h3>${say(msg)}<div class="acts">${pass ? '' : `<button class="glass" data-a="kretry">再讀一次</button>`}<button class="goldb" data-a="${K.purpose === 'hint' ? (pass ? 'close' : 'hintp') : 'cards'}">${K.purpose === 'hint' ? (pass ? '回去拼' : '回提示') : '回收集頁'}</button></div>`);
+}
+function pickCard(not) { const ok = CARDS.map((c, i) => i).filter(i => cOK(CARDS[i]) && i !== not), fr = ok.filter(i => !S.cards[CARDS[i].id]), pool = fr.length ? fr : ok; return pool[Math.floor(Math.random() * pool.length)]; }
+$('cardsHome').onclick = cardList;
+// ---------- rush ----------
+function nextRush() { const pool = LEVELS.filter(l => l.level <= 2 && l.kind !== 'para' && l !== (G && G.L)); const L = pool[Math.floor(Math.random()*pool.length)];
+  const keep = {solved: G.solved, rushEnd: G.rushEnd}; G = Object.assign({L, mode: 'rush', stage: 0, t0: Date.now(), last: Date.now(), used: {}, big: false, free: false, freeUsed: 9, best: 0}, keep); loadStage(); }
+function endRush() { const n = G.solved, rec = n > (A.best || 0); if (rec) { A.best = n; saveA(); } save(); G.lock = true;
+  modal(`<h3>時間到！</h3><div class="big">${n} 關</div>${say(rec && n ? '刷新了攤位最高紀錄，太厲害了！' : n ? `目前攤位最高紀錄是 ${A.best} 關，再挑戰一次吧！` : '別灰心，先從入門關卡練習，再回來挑戰！')}
+    <div class="acts"><button class="glass" data-a="home">回首頁</button><button class="goldb" data-a="rush">再挑戰一次</button></div>`); SND.win(); }
+function startRush() { G = {solved: 0, rushEnd: Date.now() + 180000, mode: 'rush'}; show('play'); nextRush(); tick(); toast('3 分鐘內能過幾關？開始！'); }
+$('rushBtn').onclick = startRush;
+$('skipBtn').onclick = () => { if (G && G.mode === 'rush') nextRush(); };
+// ---------- themes ----------
+let TAB = 'lv';
+function renderThemes() {
+  let h = GROUPS.map(g => { const d = g.levels.filter(l => S.done[dk(l)]).length;
+    return `<div class="tier" style="--ac:${g.ac}"><h2><span class="orb"></span>${g.name}<span class="zone">${g.zone}</span><small>${d}/${g.levels.length} 關</small><span class="bar"><i style="width:${100*d/g.levels.length}%"></i></span></h2><p class="tdesc">${g.desc}</p><div class="grid">` +
+      g.levels.map((l, i) => { const s = S.done[dk(l)] || 0, mf = l.kind === 'multi' ? (S.mf[l.id] || []).length : 0;
+        return `<button class="tile${s ? ' done' : ''}" data-x="${l.id}">${kthumb(l, s)}${s ? '<span class="nb">✓</span>' : ''}<b>第 ${i+1} 關</b><span>${esc(l.title)}</span><i>${l.kind === 'multi' ? `<em class="mfc">找到 ${mf}/${l.N} 種</em>` : s ? '★'.repeat(s) + '☆'.repeat(3-s) : ''}</i></button>`; }).join('') + '</div></div>'; }).join('');
+  const got = CVX.flatMap(c => c[1]).filter(n => S.done[n]).length;
+  h += `<div class="tier cvx" style="--ac:#fb923c"><h2><span class="orb"></span>13 種凸多邊形收集冊<span class="zone">1942 年的證明</span><small>已點亮 ${got}/13</small><span class="bar"><i style="width:${100*got/13}%"></i></span></h2>
+    <p class="tdesc">凸多邊形就是「沒有凹進去」的圖形。數學家證明：一整套七巧板只拼得出 13 種凸多邊形。拼出一種就點亮一格，全部點亮可以得到 5 枚智慧幣！</p>
+    ${CVX.map(([nm, ns]) => `<div class="crow"><div class="clab">${nm}<small>${ns.filter(n => S.done[n]).length}/${ns.length}</small></div><div class="grid">${ns.map(n => { const l = byN(n), s = S.done[n]; return `<button class="tile${s ? ' done' : ''}" data-n="${n}">${thumb(l.figs[0], '', !!s)}${s ? '<span class="nb">✓</span>' : ''}<span>${l.title}</span></button>`; }).join('')}</div></div>`).join('')}
+    ${got === 13 ? '<div class="htext" style="text-align:center;font-weight:900">13 種全部收集完成！你親手驗證了 1942 年的數學定理。</div>' : ''}</div>`;
+  return h;
+}
+const findX = id => GROUPS.flatMap(g => g.levels).find(l => l.id === id);
+$('themes').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; if (b.dataset.x) start(findX(b.dataset.x)); else start(byN(+b.dataset.n)); });
+$('tabSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; TAB = b.dataset.t; renderHome(); });
+// ---------- create & gallery ----------
+$('createBtn').onclick = () => start({title: '自由創作'}, 'create');
+$('saveBtn').onclick = () => {
+  if (G.pieces.some(p => p.home)) { toast('7 片都要拿出來用喔'); SND.no(); return; }
+  const V = G.pieces.map(verts), xs = V.flat().map(p => p[0]), ys = V.flat().map(p => p[1]), bb = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const [, P] = raster(bb, null, V); let over = 0, tot = 0; for (let i = 0; i < P.length; i += 4) { if (P[i] > 40) tot++; if (P[i] > 140) over++; }
+  if (over > 0.02*tot) { toast('有拼片重疊了，調整一下再存'); SND.no(); return; }
+  modal(`<h3>幫作品取個名字</h3>${say('取好名字，作品就會出現在「玩家出題」，其他人可以來挑戰！')}<input class="name" id="cname" maxlength="12" placeholder="例如：奔跑的兔子"><input class="name" id="cby" maxlength="10" placeholder="出題者（可以不填）">
+    <div class="acts"><button class="glass" data-a="close">再改一下</button><button class="goldb" data-a="csave">存成題目</button></div>`);
+};
+function saveCreation() {
+  const name = ($('cname').value || '').trim() || '無名作品', by = ($('cby').value || '').trim();
+  const pcs = G.pieces.map(p => [p.key, verts(p).map(q => [+q[0].toFixed(4), +(-q[1]).toFixed(4)])]);
+  if (CLOUD) return cloudSubmit({title: name.slice(0, 12), by: by.slice(0, 10), pieces: pcs});
+  const id = Date.now(); CRE.unshift({id, title: name, by, figs: [{label: '', pieces: pcs}]}); LASTC = id; save(); SND.win(); confetti();
+  modal(`<h3>作品已存好！</h3>${say(`「${esc(name)}」已經加進玩家出題，快請下一位朋友來挑戰吧！`)}<div class="acts"><button class="glass" data-a="cundo">撤回這個作品</button><button class="glass" data-a="home">回首頁</button><button class="goldb" data-a="gallery">看玩家出題</button></div>`);
+}
+let LASTC = 0;
+function gallery(manage) {
+  manage = manage && ADM;
+  const order = CRE.map((c, i) => i).sort((i, j) => (CRE[j].star ? 1 : 0) - (CRE[i].star ? 1 : 0) || i - j);
+  modal(`<h3>${manage ? '管理玩家作品' : '玩家出題'}</h3>${manage ? say('「刪除」要按兩次才會真的刪掉。設成「精選」的作品會排在最前面。') : CRE.length ? say(CLOUD ? '點一個作品來挑戰。這些都是大家投稿、經過審核的作品。' : '點一個作品來挑戰。這些作品存在這台裝置上，換下一位玩家也不會被清掉。') : say('還沒有人出題。到「自由創作」拼一個圖形，就能出題給別人了！')}
+    <div class="ggrid">${order.map(i => { const c = CRE[i]; return `<div class="gwrap"><button class="ktile${c.star ? ' feat' : ''}" data-gc="${i}">${c.star ? '<em class="badge">精選</em>' : ''}${thumb(c.figs[0])}<span>${esc(c.title)}</span><i>${c.by ? '出題者：' + esc(c.by) : ''}</i></button>${manage ? `<div class="gadm"><button class="glass" data-gstar="${i}">${c.star ? '取消精選' : '設為精選'}</button><button class="glass danger" data-gdel="${i}">刪除</button></div>` : ''}</div>`; }).join('')}</div>
+    <div class="acts">${manage ? '<button class="glass" data-a="apanel">回管理面板</button>' : ADM && CRE.length && !CLOUD ? '<button class="glass" data-a="amanage">管理作品</button>' : ''}<button class="goldb" data-a="close">關閉</button></div>`);
+}
+// ---------- admin ----------
+
+// ---------- cloud (Google Apps Script) ----------
+let TOK = (() => { try { return sessionStorage.getItem('tgTok') || ''; } catch (e) { return ''; } })(), ALL = [], CERR = '';
+async function api(action, data) {
+  const r = await fetch(CLOUD_URL, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(Object.assign({action}, data || {}))});
+  return r.json(); }
+const toCre = w => ({id: w.id, title: w.title, by: w.by, star: !!w.star, status: w.status, created: w.created, figs: [{label: '', pieces: w.pieces}]});
+async function cloudLoad() { if (!CLOUD) return;
+  try { const r = await (await fetch(CLOUD_URL + (CLOUD_URL.includes('?') ? '&' : '?') + 'action=list')).json();
+    if (r.ok) { CRE = r.works.filter(w => Array.isArray(w.pieces) && w.pieces.length === 7).map(toCre); try { localStorage.setItem(CCACHE, JSON.stringify(CRE)); } catch (e) {} if (!G) renderHome(); } } catch (e) {} }
+const outbox = () => { try { return JSON.parse(localStorage.getItem(OUTBOX)) || []; } catch (e) { return []; } };
+const setOutbox = a => { try { localStorage.setItem(OUTBOX, JSON.stringify(a)); } catch (e) {} };
+async function flushOutbox() { if (!CLOUD) return; const q = outbox(); if (!q.length) return; const left = [];
+  for (const it of q) { try { const r = await api('submit', it); if (!r.ok && r.err !== 'bad') left.push(it); } catch (e) { left.push(it); } }
+  setOutbox(left); }
+let LASTSUB = null;
+function cloudSubmit(item) {
+  modal(`<h3>投稿中…</h3>${say('正在把作品送到雲端，請稍等一下。')}`);
+  api('submit', item).then(r => {
+    if (r.ok) { LASTSUB = {id: r.id, key: r.key}; SND.win(); confetti();
+      modal(`<h3>投稿成功！</h3>${say(`「${esc(item.title)}」已經送出。管理者審核通過後，就會出現在「玩家出題」，讓所有人都能挑戰！`)}<div class="acts"><button class="glass" data-a="cundo">撤回投稿</button><button class="goldb" data-a="home">回首頁</button></div>`); }
+    else modal(`<h3>現在沒辦法投稿</h3>${say(r.err === 'busy' ? '現在投稿的人太多了，請過一分鐘再試一次。' : r.err === 'full' ? '待審核的作品太多了，請等管理者審核後再投稿。' : '作品資料有問題，請回去檢查 7 片都有用上。')}<div class="acts"><button class="glass" data-a="close">再改一下</button><button class="goldb" data-a="home">回首頁</button></div>`); })
+  .catch(() => { const q = outbox(); q.push(item); setOutbox(q);
+    modal(`<h3>作品先存起來了</h3>${say('網路好像斷了。作品先存在這台裝置上，等網路恢復就會自動送出審核。')}<div class="acts"><button class="goldb" data-a="home">回首頁</button></div>`); });
+}
+function cloudAuth(msg) {
+  modal(`<h3>管理者登入</h3>${say('輸入管理者密碼。密碼由雲端後台檢查，網頁和裝置上都不會存密碼。')}${pwField('pw0', '管理者密碼')}${pwShow}<p class="muted" id="pwMsg">${msg || ''}</p>
+    <div class="acts"><button class="glass" data-a="close">取消</button><button class="goldb" data-a="clogin">登入</button></div>`);
+  setTimeout(() => { const f = $('pw0'); if (f) f.focus(); }, 60); }
+async function cloudLogin() { const pw = $('pw0').value; if (!pw) return pwSay('請輸入密碼'); $('pwMsg').textContent = '驗證中…';
+  let r; try { r = await api('login', {password: pw}); } catch (e) { return pwSay('連不上雲端後台，請檢查網路或 CLOUD_URL 設定'); }
+  if (r.ok) { TOK = r.token; try { sessionStorage.setItem('tgTok', TOK); } catch (e) {} ADM = true; admT = Date.now(); SND.coin(); renderHome(); cloudPanel(); }
+  else { $('pw0').value = ''; pwSay(r.err === 'nopw' ? '雲端後台還沒設定管理者密碼：請到試算表上方選單「七巧板管理 → 設定／修改管理者密碼」。'
+    : r.err === 'locked' ? '密碼錯太多次，雲端登入暫停 10 分鐘。' : `密碼不對${r.left != null ? `（還可以再試 ${r.left} 次）` : ''}`); } }
+function authLost() { ADM = false; TOK = ''; try { sessionStorage.removeItem('tgTok'); } catch (e) {} renderHome(); cloudAuth('登入已經過期，請重新登入。'); }
+async function adm(action, data) { let r; try { r = await api(action, Object.assign({token: TOK}, data || {})); } catch (e) { toast('連不上雲端後台，請檢查網路'); throw e; }
+  if (!r.ok && r.err === 'auth') { authLost(); throw new Error('auth'); } return r; }
+async function cloudPanel(note) {
+  modal(`<h3>管理者面板</h3>${say('正在讀取雲端的作品…')}`);
+  let r; try { r = await adm('adminList'); } catch (e) { return; }
+  ALL = r.works; CERR = r.sheetUrl || '';
+  const n = k => ALL.filter(w => w.status === k).length, pend = n('pending');
+  modal(`<h3>管理者面板</h3>${note ? `<div class="htext">${note}</div>` : ''}
+    <div class="hrow"><div><b>待審核${pend ? `<em class="cbadge">${pend}</em>` : ''}</b><span>玩家投稿的作品，通過以後才會公開</span></div><button class="goldb" data-cl="pending">審核作品</button></div>
+    <div class="hrow"><div><b>已公開</b><span>${n('approved')} 個；可以設成精選、下架或刪除</span></div><button class="glass" data-cl="approved">管理</button></div>
+    <div class="hrow"><div><b>已退回</b><span>${n('rejected')} 個；不會公開，可以改成公開或刪除</span></div><button class="glass" data-cl="rejected">查看</button></div>
+    ${CERR ? `<div class="hrow"><div><b>Google 試算表</b><span>所有作品都存在這裡，也可以直接在試算表改「狀態」欄</span></div><a class="glass btnlink" href="${esc(CERR)}" target="_blank" rel="noopener">打開試算表</a></div>` : ''}
+    <div class="hrow"><div><b>自由創作（這台裝置）</b><span>${A.create ? '開放中' : '已暫停：這台裝置的玩家按不了「自由創作」'}</span></div><button class="glass" data-a="acreate">${A.create ? '暫停創作' : '開放創作'}</button></div>
+    <div class="hrow"><div><b>這台裝置的紀錄</b><span>限時挑戰 ${A.best || 0} 關、猜猜我是誰 ${A.gbest || 0} 分</span></div><button class="glass" data-a="abest">清除紀錄</button></div>
+    <div class="hrow"><div><b>管理者密碼</b><span>由雲端後台保管；修改後所有裝置都要重新登入</span></div><button class="glass" data-a="cpw">修改密碼</button></div>
+    <p class="muted">10 分鐘沒有操作會自動登出。</p>
+    <div class="acts"><button class="glass" data-a="aexit">登出管理者</button><button class="goldb" data-a="close">關閉</button></div>`); }
+const fmtD = t => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+let CLV = 'pending';
+function cloudList(st) { CLV = st || CLV; const L = ALL.filter(w => w.status === CLV).sort((a, b) => (b.star - a.star) || (b.created - a.created)), nm = {pending: '待審核', approved: '已公開', rejected: '已退回'}[CLV];
+  modal(`<h3>${nm}的作品（${L.length}）</h3>${say(CLV === 'pending' ? '看看作品和名稱是否合適。「通過」就會公開給所有人；「退回」會留在試算表但不公開。點縮圖可以先試玩。' : CLV === 'approved' ? '「下架」會把作品移回待審核。「刪除」要按兩次。' : '退回的作品不會公開。')}
+    <div class="ggrid">${L.length ? L.map(w => { const i = ALL.indexOf(w); return `<div class="gwrap"><button class="ktile${w.star ? ' feat' : ''}" data-cp="${i}">${w.star ? '<em class="badge">精選</em>' : ''}${w.pieces ? thumb({pieces: w.pieces}) : ''}<span>${esc(w.title)}</span><i>${w.by ? esc(w.by) + '・' : ''}${fmtD(w.created)}</i></button><div class="gadm">${
+      CLV === 'pending' ? `<button class="goldb" data-cs="${i}" data-to="approved">通過</button><button class="glass" data-cs="${i}" data-to="rejected">退回</button>`
+      : CLV === 'approved' ? `<button class="glass" data-cstar="${i}">${w.star ? '取消精選' : '精選'}</button><button class="glass" data-cs="${i}" data-to="pending">下架</button>`
+      : `<button class="glass" data-cs="${i}" data-to="approved">改成公開</button>`}<button class="glass danger" data-cdel="${i}">刪除</button></div></div>`; }).join('') : '<p class="muted">目前沒有作品。</p>'}</div>
+    <div class="acts"><button class="glass" data-a="apanel">回管理面板</button><button class="goldb" data-a="close">關閉</button></div>`); }
+async function cloudAct(b, d) { const w = ALL[+(d.cs || d.cstar || d.cdel)]; if (!w) return; let r;
+  try {
+    if (d.cdel) { if (b.textContent !== '確定刪除？') { b.textContent = '確定刪除？'; b.style.background = '#b83a3a'; return; } b.disabled = true; r = await adm('del', {id: w.id}); if (r.ok || r.err === 'gone') ALL.splice(ALL.indexOf(w), 1); }
+    else if (d.cstar) { b.disabled = true; r = await adm('star', {id: w.id, star: !w.star}); if (r.ok) w.star = !w.star; }
+    else { b.disabled = true; r = await adm('setStatus', {id: w.id, status: d.to}); if (r.ok) w.status = d.to; else if (r.err === 'gone') ALL.splice(ALL.indexOf(w), 1); }
+  } catch (e) { return; }
+  if (r && r.ok) SND.snap(); cloudList(); cloudLoad(); }
+function cpwScreen(msg) { modal(`<h3>修改管理者密碼</h3>${pwRules}${pwField('pwc', '目前的密碼')}${pwField('pw1', '新密碼')}${pwField('pw2', '再輸入一次新密碼')}<div class="pwmeter" id="pwMeter"></div>${pwShow}<p class="muted" id="pwMsg">${msg || ''}</p>
+  <div class="acts"><button class="glass" data-a="apanel">取消</button><button class="goldb" data-a="cpw2">更新密碼</button></div>`); }
+async function cloudChgPw() { const p1 = $('pw1').value; if (!pwRule(p1).ok) return pwSay('新密碼至少 8 個字元，而且要同時有英文字母和數字'); if (p1 !== $('pw2').value) return pwSay('兩次輸入的新密碼不一樣');
+  $('pwMsg').textContent = '更新中…'; let r; try { r = await adm('changePw', {old: $('pwc').value, pw: p1}); } catch (e) { return; }
+  if (!r.ok) return pwSay(r.err === 'oldpw' ? '目前的密碼不對' : '新密碼不符合規則');
+  ADM = false; TOK = ''; try { sessionStorage.removeItem('tgTok'); } catch (e) {} renderHome(); cloudAuth('密碼已更新，所有裝置都已登出。請用新密碼重新登入。'); }
+if (CLOUD) { cloudLoad(); flushOutbox(); setInterval(() => { flushOutbox(); if (!ADM) cloudLoad(); }, 90000); addEventListener('online', flushOutbox);
+  if (TOK) { ADM = true; admT = Date.now(); } }
+
+// ---------- admin password (hashed, never stored in plain text) ----------
+const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+function sha256(msg) { // fallback when WebCrypto is unavailable
+  const K = [], H = [], isP = n => { for (let f = 2; f*f <= n; f++) if (n % f === 0) return false; return true; }; let n = 2, i = 0;
+  while (i < 64) { if (isP(n)) { if (i < 8) H[i] = (Math.pow(n, 1/2) * 2**32) | 0; K[i++] = (Math.pow(n, 1/3) * 2**32) | 0; } n++; }
+  const bytes = new TextEncoder().encode(msg), l = bytes.length, wl = ((l + 9 + 63) >> 6) << 4, W = new Array(wl).fill(0);
+  for (let j = 0; j < l; j++) W[j >> 2] |= bytes[j] << (24 - (j % 4)*8); W[l >> 2] |= 0x80 << (24 - (l % 4)*8); W[wl - 1] = l*8;
+  const h = H.slice(), r = (x, c) => (x >>> c) | (x << (32 - c)), w = [];
+  for (let o = 0; o < wl; o += 16) { const v = h.slice();
+    for (let t = 0; t < 64; t++) { if (t < 16) w[t] = W[o + t] | 0; else { const a = w[t-15], b = w[t-2]; w[t] = (w[t-16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[t-7] + (r(b, 17) ^ r(b, 19) ^ (b >>> 10))) | 0; }
+      const t1 = (v[7] + (r(v[4], 6) ^ r(v[4], 11) ^ r(v[4], 25)) + ((v[4] & v[5]) ^ (~v[4] & v[6])) + K[t] + w[t]) | 0, t2 = ((r(v[0], 2) ^ r(v[0], 13) ^ r(v[0], 22)) + ((v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]))) | 0;
+      v.unshift((t1 + t2) | 0); v[4] = (v[4] + t1) | 0; v.pop(); }
+    for (let k = 0; k < 8; k++) h[k] = (h[k] + v[k]) | 0; }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join(''); }
+async function hashPw(pw, salt, alg, iter) {
+  if (alg === 'pbkdf2') { const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return hex(new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', salt: new TextEncoder().encode(salt), iterations: iter, hash: 'SHA-256'}, key, 256))); }
+  let h = salt + pw; for (let i = 0; i < iter; i++) h = sha256(salt + h); return h; }
+const canSubtle = () => !!(window.crypto && crypto.subtle && window.isSecureContext);
+async function makeAuth(pw) { const salt = hex(crypto.getRandomValues(new Uint8Array(16))), alg = canSubtle() ? 'pbkdf2' : 'sha-it', iter = alg === 'pbkdf2' ? 210000 : 3000;
+  return {salt, alg, iter, hash: await hashPw(pw, salt, alg, iter)}; }
+async function checkPw(pw) { const u = A.auth; if (!u) return false; if (u.alg === 'pbkdf2' && !canSubtle()) throw new Error('nosubtle'); return (await hashPw(pw, u.salt, u.alg, u.iter)) === u.hash; }
+function pwRule(pw) { const sc = (pw.length >= 8) + (pw.length >= 12) + (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) + /\d/.test(pw) + /[^A-Za-z0-9]/.test(pw);
+  const ok = pw.length >= 8 && /[A-Za-z]/.test(pw) && /\d/.test(pw);
+  return {ok, sc, txt: !pw ? '' : !ok ? '還不符合規則' : sc >= 4 ? '強度：強' : sc >= 3 ? '強度：中' : '強度：可以用，但建議更長或加符號'}; }
+const pwField = (id, ph) => `<input class="pw" id="${id}" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}">`;
+const pwShow = `<label class="pwshow"><input type="checkbox" id="pwEye"> 顯示密碼</label>`;
+const pwRules = `<ul class="pwrules"><li>至少 8 個字元</li><li>要同時有英文字母和數字</li><li>建議 12 個字元以上，混合大小寫和符號（例如 !@#）</li></ul>`;
+function lockLeft() { return Math.max(0, (A.lockUntil || 0) - Date.now()); }
+function authScreen(msg) {
+  if (CLOUD) return cloudAuth(msg);
+  if (!A.auth) { modal(`<h3>第一次使用：設定管理者密碼</h3>${say('這個密碼只有你知道。網頁只會存一段經過雜湊運算的「指紋」，沒辦法從指紋反推出密碼；程式碼裡也不會出現密碼，就算放上 GitHub 也看不到。')}
+      ${pwRules}${pwField('pw1', '新密碼')}${pwField('pw2', '再輸入一次')}<div class="pwmeter" id="pwMeter"></div>${pwShow}<p class="muted" id="pwMsg">${msg || ''}</p>
+      <div class="acts"><button class="glass" data-a="close">取消</button><button class="goldb" data-a="aset">設定密碼</button></div>`); }
+  else { modal(`<h3>管理者登入</h3>${pwField('pw0', '管理者密碼')}${pwShow}<p class="muted" id="pwMsg">${msg || (lockLeft() ? `錯太多次了，請 ${Math.ceil(lockLeft()/1000)} 秒後再試` : '')}</p>
+      <div class="acts"><button class="glass" data-a="close">取消</button><button class="goldb" data-a="alogin">登入</button></div>`); }
+  setTimeout(() => { const f = $('pw0') || $('pw1'); if (f) f.focus(); }, 60); }
+function chgScreen(msg) { modal(`<h3>修改管理者密碼</h3>${pwRules}${pwField('pwc', '目前的密碼')}${pwField('pw1', '新密碼')}${pwField('pw2', '再輸入一次新密碼')}<div class="pwmeter" id="pwMeter"></div>${pwShow}<p class="muted" id="pwMsg">${msg || ''}</p>
+  <div class="acts"><button class="glass" data-a="apanel">取消</button><button class="goldb" data-a="achg">更新密碼</button></div>`); }
+function pwSay(t) { const m = $('pwMsg'); if (m) { m.textContent = t; m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake'); } SND.no(); }
+async function doLogin() { if (lockLeft()) return pwSay(`錯太多次了，請 ${Math.ceil(lockLeft()/1000)} 秒後再試`);
+  const pw = $('pw0').value; if (!pw) return pwSay('請輸入密碼'); $('pwMsg').textContent = '驗證中…';
+  let ok; try { ok = await checkPw(pw); } catch (e) { return pwSay('這個瀏覽器無法驗證密碼，請改用 https 網址（例如 GitHub Pages）開啟'); }
+  if (ok) { A.fails = 0; A.lockUntil = 0; saveA(); ADM = true; admT = Date.now(); SND.coin(); renderHome(); adminPanel(); }
+  else { A.fails = (A.fails || 0) + 1; if (A.fails % 5 === 0) A.lockUntil = Date.now() + Math.min(30*60000, 60000 * 2**(A.fails/5 - 1)); saveA();
+    pwSay(A.lockUntil > Date.now() ? `錯太多次了，請 ${Math.ceil(lockLeft()/1000)} 秒後再試` : `密碼不對（還可以再試 ${5 - A.fails % 5} 次）`); $('pw0').value = ''; } }
+async function doSet(needOld) { const p1 = $('pw1').value, p2 = $('pw2').value, r = pwRule(p1);
+  if (needOld) { let ok; try { ok = await checkPw($('pwc').value); } catch (e) { ok = false; } if (!ok) return pwSay('目前的密碼不對'); }
+  if (!r.ok) return pwSay('新密碼至少 8 個字元，而且要同時有英文字母和數字'); if (p1 !== p2) return pwSay('兩次輸入的新密碼不一樣');
+  $('pwMsg').textContent = '設定中…'; A.auth = await makeAuth(p1); delete A.pin; A.fails = 0; A.lockUntil = 0; saveA();
+  ADM = true; admT = Date.now(); renderHome(); adminPanel(needOld ? '密碼已更新。' : '密碼設定完成！請把密碼記在安全的地方：忘記密碼只能清除這個網站的瀏覽器資料（玩家作品也會一起清掉，所以記得先匯出備份）。'); }
+document.addEventListener('input', e => { if (e.target.id === 'pw1' && $('pwMeter')) { const r = pwRule(e.target.value); $('pwMeter').textContent = r.txt; $('pwMeter').dataset.s = r.ok ? Math.min(r.sc, 4) : 0; } });
+document.addEventListener('change', e => { if (e.target.id === 'pwEye') document.querySelectorAll('.pw').forEach(f => f.type = e.target.checked ? 'text' : 'password'); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('pw')) { const b = document.querySelector('[data-a=alogin],[data-a=aset],[data-a=achg],[data-a=clogin],[data-a=cpw2]'); if (b) b.click(); } });
+function adminPanel(note) { if (!ADM) return; admT = Date.now();
+  if (CLOUD) return cloudPanel(note);
+  modal(`<h3>管理者面板</h3>${note ? `<div class="htext">${note}</div>` : ''}
+    <div class="hrow"><div><b>玩家作品</b><span>目前 ${CRE.length} 個；可以刪除單一作品，或設成精選排在最前面</span></div><button class="goldb" data-a="amanage">管理作品</button></div>
+    <div class="hrow"><div><b>自由創作</b><span>${A.create ? '開放中' : '已暫停：玩家按不了「自由創作」'}</span></div><button class="glass" data-a="acreate">${A.create ? '暫停創作' : '開放創作'}</button></div>
+    <div class="hrow"><div><b>攤位最高紀錄</b><span>限時挑戰 ${A.best || 0} 關、猜猜我是誰 ${A.gbest || 0} 分（換下一位玩家不會清掉）</span></div><button class="glass" data-a="abest">清除紀錄</button></div>
+    <div class="hrow"><div><b>備份作品</b><span>把作品存成一段文字；換 iPad 或瀏覽器資料被清掉時可以匯入回來</span></div><button class="glass" data-a="aexport">匯出</button><button class="glass" data-a="aimport">匯入</button></div>
+    <div class="hrow"><div><b>管理者密碼</b><span>只存雜湊後的指紋，程式碼裡看不到密碼</span></div><button class="glass" data-a="apin">修改密碼</button></div>
+    <div class="hrow"><div><b>清除全部作品</b><span>無法復原，建議先匯出備份</span></div><button class="glass danger" data-a="aclear">清除全部</button></div>
+    <p class="muted">管理者模式 10 分鐘沒有操作，或按「下一位玩家」，就會自動結束。</p>
+    <div class="acts"><button class="glass" data-a="aexit">結束管理者模式</button><button class="goldb" data-a="close">關閉</button></div>`); }
+function exitAdmin() { if (CLOUD && TOK) { api('logout', {token: TOK}).catch(() => {}); TOK = ''; try { sessionStorage.removeItem('tgTok'); } catch (e) {} } ADM = false; renderHome(); }
+function validCre(c) { return c && typeof c.title === 'string' && Array.isArray(c.figs) && c.figs.length === 1 && Array.isArray(c.figs[0].pieces) && c.figs[0].pieces.length === 7 &&
+  c.figs[0].pieces.every(p => Array.isArray(p) && KEYS.includes(p[0]) && Array.isArray(p[1]) && p[1].length >= 3 && p[1].length <= 4 && p[1].every(q => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite))); }
+function doImport() { let arr; try { arr = JSON.parse($('bkText').value); } catch (e) { toast('這段文字不是正確的備份'); SND.no(); return; }
+  if (!Array.isArray(arr)) arr = [arr];
+  let add = 0; for (const c of arr) if (validCre(c) && !CRE.some(x => x.id === c.id)) { CRE.push({id: c.id || Date.now() + add, title: c.title.slice(0, 12), by: String(c.by || '').slice(0, 10), star: !!c.star, figs: [{label: '', pieces: c.figs[0].pieces}]}); add++; }
+  save(); renderHome(); adminPanel(add ? `匯入了 ${add} 個作品。` : '沒有新的作品可以匯入（可能都已經有了）。'); }
+document.addEventListener('pointerdown', () => { if (ADM) admT = Date.now(); }, true);
+setInterval(() => { if (ADM && Date.now() - admT > 600000) { exitAdmin(); if ($('modal').classList.contains('on') && $('mcard').textContent.includes('管理')) closeModal(); } }, 15000);
+$('adminBtn').onclick = () => { if (ADM) adminPanel(); else authScreen(); };
+let lpT = 0;
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#catHero')) { clearTimeout(lpT); lpT = setTimeout(() => { SND.coin(); if (ADM) adminPanel(); else authScreen(); }, 2500); } });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => document.addEventListener(t, () => clearTimeout(lpT), true));
+$('admPanelBtn').onclick = () => adminPanel();
+$('admExitBtn').onclick = () => { exitAdmin(); closeModal(); };
+$('galleryBtn').onclick = gallery;
+
+// ---------- duel (two boards) ----------
+class Board {
+  constructor(el, id, onWin) { this.svg = el; this.id = id; this.onWin = onWin; this.sel = null; this.drag = null; this.lock = true;
+    el.addEventListener('pointerdown', e => { const k = e.target.dataset && e.target.dataset.k; if (!k || this.lock) return; const p = this.pieces.find(q => q.key === k), w = this.w(e);
+      this.select(p); this.gp.appendChild(p.el); this.drag = {p, sx: w[0], sy: w[1], px: p.x, py: p.y, t: Date.now(), moved: 0}; el.setPointerCapture(e.pointerId); e.preventDefault(); });
+    el.addEventListener('pointermove', e => { const d = this.drag; if (!d) return; const w = this.w(e), p = d.p; p.x = d.px + w[0] - d.sx; p.y = d.py + w[1] - d.sy; d.moved = Math.max(d.moved, Math.hypot(w[0]-d.sx, w[1]-d.sy)); if (d.moved > .12) { p.home = false; this.place(p, true); } });
+    const end = () => { const d = this.drag; if (!d) return; const p = d.p; this.drag = null; if (d.moved < .12 && Date.now() - d.t < 350) { p.x = d.px; p.y = d.py; p.home = false; p.ang += 45; SND.turn(); this.settle(p, true); } else this.settle(p); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); }
+  w(e) { const r = this.svg.getBoundingClientRect(); let fx = (e.clientX - r.left)/r.width, fy = (e.clientY - r.top)/r.height; if (this.rot) { fx = 1 - fx; fy = 1 - fy; } const [ox, oy, vw, vh] = this.vb; return [ox + fx*vw, oy + fy*vh]; }
+  load(fig) { this.sol = solOf(fig); this.bb = bbox(this.sol); this.off = offsetOf(this.sol); this.stars = stars(this.sol); this.sel = null; this.done = false;
+    this.pieces = KEYS.map(k => ({key: k, kind: k[0], ang: this.off, flip: false, x: 0, y: 0, home: true})); this.layout(); }
+  layout() { const W = this.svg.clientWidth || 500, H = this.svg.clientHeight || 500, [x0, y0, x1, y1] = this.bb, fw = x1-x0, fh = y1-y0, m = .6, cell = 2.6;
+    const right = {w: fw + 2*m + 2*cell + .3, h: Math.max(fh + 2*m, 4*cell)}, below = {w: Math.max(fw + 2*m, 4*cell), h: fh + 2*m + 2*cell + .2};
+    const sR = Math.min(W/right.w, H/right.h), sB = Math.min(W/below.w, H/below.h), useR = sR >= sB, box = useR ? right : below, sc = useR ? sR : sB, vw = W/sc, vh = H/sc, ox = x0 - m - (vw - box.w)/2, oy = y0 - m - (vh - box.h)/2;
+    this.vb = [ox, oy, vw, vh]; this.svg.setAttribute('viewBox', `${ox} ${oy} ${vw} ${vh}`); this.slots = [];
+    for (let i = 0; i < 7; i++) { const c = useR ? i % 2 : i % 4, r = useR ? Math.floor(i/2) : Math.floor(i/4);
+      this.slots.push(useR ? [x1 + m + .3 + cell*(c + .5), y0 - m + (box.h - 4*cell)/2 + cell*(r + .5)] : [x0 - m + (box.w - 4*cell)/2 + cell*(c + .5), y1 + m + .2 + cell*(r + .5)]); }
+    this.tray = useR ? [x1 + m, -1e9] : [-1e9, y1 + m];
+    this.pieces.forEach((p, i) => { if (p.home) { p.x = this.slots[i][0]; p.y = this.slots[i][1]; } }); this.draw(); }
+  draw() { const id = this.id, c = this.id === 'A' ? '#60a5fa' : '#f472b6';
+    this.svg.innerHTML = `<defs><filter id="glow${id}" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".05" result="d"/><feGaussianBlur in="d" stdDeviation=".12" result="b"/><feFlood flood-color="${c}"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="lift${id}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".12" dy=".22" stdDeviation=".12" flood-color="#000" flood-opacity=".6"/></filter></defs>`;
+    const g0 = mk('g', {filter: `url(#glow${id})`}, this.svg); for (const s of this.sol) mk('polygon', {points: pts(s.v), fill: '#1a2b6e', stroke: '#1a2b6e', 'stroke-width': .07, 'stroke-linejoin': 'round'}, g0);
+    const gs = mk('g', {}, this.svg); this.stars.forEach((p, i) => mk('circle', {cx: p[0], cy: p[1], r: .075, fill: '#fff', class: 'twk', style: `animation-delay:${(i*.37)%2.4}s`}, gs));
+    this.gp = mk('g', {}, this.svg); for (const p of this.pieces) { p.el = mk('polygon', {class: 'piece', fill: COL[p.key], 'stroke-linejoin': 'round'}, this.gp); p.el.dataset.k = p.key; this.place(p); } }
+  vt(p) { return tf(p.kind, p.ang, p.flip, p.x, p.y); }
+  place(p, lifted) { const sel = p === this.sel; p.el.setAttribute('points', pts(this.vt(p))); p.el.setAttribute('stroke', sel ? '#fff' : '#0b1238'); p.el.setAttribute('stroke-width', sel ? .08 : .04); if (lifted) p.el.setAttribute('filter', `url(#lift${this.id})`); else p.el.removeAttribute('filter'); }
+  select(p) { const o = this.sel; this.sel = p; if (o) this.place(o); this.place(p); }
+  settle(p, quiet) {
+    if (p.x > this.tray[0] && p.y > this.tray[1]) { p.home = true; const i = this.pieces.indexOf(p); p.x = this.slots[i][0]; p.y = this.slots[i][1]; this.place(p); return; }
+    p.home = false; const V = this.vt(p), cand = this.sol.flatMap(s => s.v).concat(...this.pieces.filter(q => q !== p && !q.home).map(q => this.vt(q))); let best = null;
+    for (const a of V) for (const b of cand) { const d = dist(a, b); if (d < .38 && (!best || d < best.d)) best = {d, dx: b[0]-a[0], dy: b[1]-a[1]}; }
+    if (best) { p.x += best.dx; p.y += best.dy; if (!quiet) SND.snap(); }
+    this.place(p); this.check(); }
+  flip() { if (this.sel && !this.lock) { this.sel.flip = !this.sel.flip; SND.turn(); this.settle(this.sel, true); } }
+  tidy() { if (this.lock) return; this.pieces.forEach((p, i) => { p.home = true; p.ang = this.off; p.flip = false; p.x = this.slots[i][0]; p.y = this.slots[i][1]; this.place(p); }); }
+  check() { if (this.pieces.some(p => p.home) || this.done) return; const [x0, y0, x1, y1] = this.bb, V = this.pieces.map(p => this.vt(p));
+    if (V.some(v => v.some(q => q[0] < x0-.5 || q[0] > x1+.5 || q[1] < y0-.5 || q[1] > y1+.5))) return;
+    const [T, P] = raster(this.bb, this.sol.map(s => s.v), V); let tg = 0, miss = 0, out = 0, over = 0;
+    for (let i = 0; i < T.length; i += 4) { const t = T[i] > 128, v = P[i]; if (t) { tg++; if (v < 40) miss++; } else if (v > 60) out++; if (v > 140) over++; }
+    if (miss < .03*tg && out < .03*tg && over < .03*tg) { this.done = true; this.lock = true; this.sel = null; this.pieces.forEach(q => this.place(q)); this.onWin(this.id); } }
+}
+let DU = null, BA = null, BB = null;
+function duelLay(v) { if (v) { A.dlay = v; saveA(); } const L = A.dlay || 'side'; $('dwrap').className = 'dwrap ' + L; if (BA) { BA.rot = L === 'face'; BB.rot = false; } $('dlayBtn').textContent = L === 'face' ? '改成並排' : '改成面對面';
+  document.querySelectorAll('[data-dl]').forEach(b => b.classList.toggle('on', b.dataset.dl === L)); }
+function duelSetup() { modal(`<h3>雙人對戰</h3>${say('兩個人各拼一邊，拼同一個圖形。先拼完的人得 1 分，先拿到 2 分就贏了！<br>點一下拼片可以旋轉，選好拼片後按「翻面」可以翻過來。')}
+  <p style="text-align:center;font-weight:700">怎麼坐？</p><div class="dlopts"><button class="glass" data-dl="side"><svg viewBox="0 0 60 40"><rect x="2" y="2" width="56" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M30 4v32" stroke="currentColor" stroke-width="2"/><text x="16" y="25" font-size="13" text-anchor="middle" fill="#60a5fa" font-weight="900">藍</text><text x="44" y="25" font-size="13" text-anchor="middle" fill="#f472b6" font-weight="900">粉</text></svg><b>並排（同向）</b><span>兩人坐在同一邊</span></button>
+  <button class="glass" data-dl="face"><svg viewBox="0 0 60 40"><rect x="2" y="2" width="56" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20h52" stroke="currentColor" stroke-width="2"/><text x="30" y="15" font-size="11" text-anchor="middle" fill="#60a5fa" font-weight="900" transform="rotate(180 30 11)">藍</text><text x="30" y="34" font-size="11" text-anchor="middle" fill="#f472b6" font-weight="900">粉</text></svg><b>面對面</b><span>iPad 平放桌上，上面那半轉 180°</span></button></div>
+  <p style="text-align:center;font-weight:700;margin-top:14px">選擇難度</p><div class="acts" style="justify-content:center"><button class="goldb" data-du="1">入門</button><button class="goldb" data-du="2">進階</button><button class="goldb" data-du="3">挑戰</button></div><div class="acts"><button class="glass" data-a="close">取消</button></div>`); }
+function duelStart(t) { DU = {tier: t, sc: {A: 0, B: 0}, round: 0, used: []}; show('duel');
+  if (!BA) { BA = new Board($('dbA'), 'A', duelWin); BB = new Board($('dbB'), 'B', duelWin); }
+  duelLay();
+  duelRound(); }
+function duelRound() { DU.round++; DU.over = false;
+  let pool = LEVELS.filter(l => l.level === DU.tier && l.figs.length === 1 && !DU.used.includes(l.n)); if (!pool.length) { DU.used = []; pool = LEVELS.filter(l => l.level === DU.tier && l.figs.length === 1); }
+  const L = pool[Math.floor(Math.random()*pool.length)]; DU.used.push(L.n); DU.L = L;
+  $('duelSub').textContent = `第 ${DU.round} 回合・${L.title}`; dScore();
+  ['A', 'B'].forEach(k => { $('do' + k).className = 'dover on'; });
+  BA.lock = BB.lock = true; BA.load(L.figs[0]); BB.load(L.figs[0]);
+  let n = 3; const cd = () => { ['A', 'B'].forEach(k => $('do' + k).innerHTML = `<div class="cd">${n || '開始！'}</div>`); if (n) { beep([[660, 0, .12]]); n--; DU.cdt = setTimeout(cd, 800); } else { beep([[990, 0, .25]]); DU.cdt = setTimeout(() => { ['A', 'B'].forEach(k => $('do' + k).className = 'dover'); BA.lock = BB.lock = false; DU.t0 = Date.now(); }, 500); } };
+  cd(); }
+function dScore() { $('dscore').innerHTML = `<span class="pa">${DU.sc.A}</span> : <span class="pb">${DU.sc.B}</span>`; }
+function duelWin(side) { if (DU.over) return; DU.over = true; BA.lock = BB.lock = true; DU.sc[side]++; dScore(); SND.win();
+  const t = fmt((Date.now() - DU.t0)/1000), other = side === 'A' ? 'B' : 'A', nm = {A: '藍隊', B: '粉紅隊'};
+  $('do' + side).className = 'dover on win'; $('do' + side).innerHTML = `<div class="cd">贏了！</div><p>${t} 拼完</p>`;
+  $('do' + other).className = 'dover on lose'; $('do' + other).innerHTML = `<div class="cd" style="font-size:40px">差一點！</div><p>下一回合加油</p>`;
+  const fin = DU.sc[side] >= 2;
+  DU.cdt = setTimeout(() => { if (fin) { modal(`<h3>${nm[side]}獲勝！</h3><div class="big">${DU.sc.A} : ${DU.sc.B}</div>${say(`恭喜${nm[side]}！兩位都很厲害，想再比一場嗎？`)}<div class="acts"><button class="glass" data-a="home">回首頁</button><button class="goldb" data-a="dagain">再比一場</button></div>`); }
+    else duelRound(); }, fin ? 1800 : 2600); }
+document.querySelectorAll('[data-op]').forEach(b => b.onclick = () => { const B = b.dataset.d === 'A' ? BA : BB; if (!B) return; if (b.dataset.op === 'flip') B.flip(); else B.tidy(); });
+$('duelBtn').onclick = () => { duelSetup(); duelLay(); };
+$('dlayBtn').onclick = () => { duelLay((A.dlay || 'side') === 'face' ? 'side' : 'face'); requestAnimationFrame(() => { BA.layout(); BB.layout(); }); };
+$('duelBack').onclick = () => { if (DU) clearTimeout(DU.cdt); DU && (DU.over = true); renderHome(); show('home'); };
+// ---------- guess who ----------
+let GU = null;
+const GPOOL = LEVELS.filter(l => l.level <= 3 && (l.kind === 'fig' || l.kind === 'book') && l.figs.length === 1 && ![22, 28].includes(l.n));
+function guessStart() { GU = {round: 0, total: 5, score: 0, order: GPOOL.map(l => l.n).sort(() => Math.random() - .5)}; show('guess'); nextGuess(); }
+function nextGuess() { clearInterval(GU.iv);
+  if (GU.round >= GU.total) return guessEnd();
+  GU.round++; const L = byN(GU.order[GU.round - 1]); GU.L = L; GU.locked = false;
+  $('gSub').textContent = `第 ${GU.round}/${GU.total} 題`; $('gScore').textContent = `${GU.score} 分`;
+  const others = GPOOL.filter(l => l.title !== L.title).map(l => l.title).filter((t, i, a) => a.indexOf(t) === i).sort(() => Math.random() - .5).slice(0, 3);
+  const opts = others.concat([L.title]).sort(() => Math.random() - .5);
+  $('gopts').innerHTML = opts.map(t => `<button class="glass gopt" data-gt="${esc(t)}">${esc(t)}</button>`).join('');
+  const sol = solOf(L.figs[0]), [x0, y0, x1, y1] = bbox(sol), m = .6, g = $('gsvg');
+  g.setAttribute('viewBox', `${x0-m} ${y0-m} ${x1-x0+2*m} ${y1-y0+2*m}`);
+  const cells = []; for (let x = Math.floor(x0); x < x1; x += .5) for (let y = Math.floor(y0); y < y1; y += .5) cells.push([x, y]);
+  cells.sort(() => Math.random() - .5);
+  g.innerHTML = `<defs><mask id="gmask"><rect x="${x0-m}" y="${y0-m}" width="${x1-x0+2*m}" height="${y1-y0+2*m}" fill="#000"/><g id="gcells"></g></mask><filter id="gglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation=".14" result="b"/><feFlood flood-color="#8fd3ff"/><feComposite in2="b" operator="in" result="gl"/><feMerge><feMergeNode in="gl"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g filter="url(#gglow)"><g mask="url(#gmask)">${sol.map(s => `<polygon points="${pts(s.v)}" fill="#c7d7ff" stroke="#c7d7ff" stroke-width=".07" stroke-linejoin="round"/>`).join('')}</g></g>`;
+  const gc = g.querySelector('#gcells'); let k = 0; const N = cells.length, dur = 16000;
+  const add = n => { for (let i = 0; i < n && k < N; i++, k++) { const [x, y] = cells[k]; mk('rect', {x: x - .02, y: y - .02, width: .54, height: .54, fill: '#fff', class: 'gcell'}, gc); } GU.frac = k/N; $('gbar').style.width = (100*(1 - GU.frac)) + '%'; };
+  add(Math.round(N*.06)); GU.add = add; GU.N = N;
+  GU.iv = setInterval(() => { add(Math.max(1, Math.round(N*200/dur))); if (k >= N) clearInterval(GU.iv); }, 200);
+}
+$('gopts').addEventListener('click', e => { const b = e.target.closest('.gopt'); if (!b || GU.locked || b.disabled) return;
+  if (b.dataset.gt === GU.L.title) { GU.locked = true; clearInterval(GU.iv); const pts2 = Math.max(10, Math.round(100*(1 - GU.frac))); GU.score += pts2; S.coins += 1; save(); GU.add(GU.N); SND.coin();
+    b.classList.add('right'); $('gScore').textContent = `${GU.score} 分`;
+    setTimeout(() => modal(`<h3>答對了！是「${esc(GU.L.title)}」</h3><div class="big">＋${pts2}</div>${say(`還沒完全出現就猜到了，猜題得 ${pts2} 分（越早猜越高分），再送 1 枚智慧幣。<br>要不要把它拼出來？越快拼完，最多再加 60 分！`)}
+      <div class="acts"><button class="glass" data-a="gnext">${GU.round >= GU.total ? '看總分' : '跳過，下一題'}</button><button class="goldb" data-a="gbuild">拼出來再加分</button></div>`), 700); }
+  else { b.disabled = true; b.classList.add('wrong'); GU.score = Math.max(0, GU.score - 10); $('gScore').textContent = `${GU.score} 分`; SND.no(); } });
+function guessEnd() { const rec = GU.score > (A.gbest || 0); if (rec) { A.gbest = GU.score; saveA(); }
+  modal(`<h3>猜猜我是誰・結算</h3><div class="big">${GU.score} 分</div>${say(rec ? '刷新了攤位最高紀錄！太神了！' : `目前攤位最高紀錄是 ${A.gbest} 分，再挑戰一次吧！`)}<div class="acts"><button class="glass" data-a="home">回首頁</button><button class="goldb" data-a="gagain">再玩一次</button></div>`); SND.win(); }
+$('guessBtn').onclick = guessStart;
+$('gBack').onclick = () => { if (GU) clearInterval(GU.iv); renderHome(); show('home'); };
+// ---------- modal actions ----------
+$('modal').addEventListener('click', e => {
+  if (e.target === $('modal')) { if (!(G && G.mode === 'rush' && G.lock)) closeModal(); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.h) useHint(+d.h);
+  else if (d.k) openCard(pickCard(), 'hint');
+  else if (d.kc) openCard(+d.kc, 'collect');
+  else if (d.ko) cardA(+d.ko, b);
+  else if (d.q) answer(+d.q, +d.o, b);
+  else if (d.du) { closeModal(); duelStart(+d.du); }
+  else if (d.dl) duelLay(d.dl);
+  else if (d.cl) { if (ADM) cloudList(d.cl); }
+  else if (d.cs || d.cstar || d.cdel) { if (ADM) cloudAct(b, d); }
+  else if (d.cp) { const w = ALL[+d.cp]; if (w && w.pieces) { closeModal(); start({title: w.title, by: w.by, level: 0, kind: 'user', figs: [{label: '', pieces: w.pieces}]}); } }
+  else if (d.gstar) { if (!ADM) return; const c = CRE[+d.gstar]; c.star = !c.star; save(); gallery(true); }
+  else if (d.gdel) { if (!ADM) return; if (b.textContent === '確定刪除？') { CRE.splice(+d.gdel, 1); save(); renderHome(); gallery(true); } else { b.textContent = '確定刪除？'; b.style.background = '#b83a3a'; } }
+  else if (d.gc) { closeModal(); const c = CRE[+d.gc]; start({title: c.title, by: c.by, level: 0, kind: 'user', figs: c.figs}); }
+  else if (d.g) { S.grade = d.g; save(); closeModal(); renderHome(); }
+  else { const a = d.a;
+    if (a === 'close') closeModal();
+    else if (a === 'quiz') quiz();
+    else if (a === 'kq') cardQ();
+    else if (a === 'knext') { K.q++; cardQ(); }
+    else if (a === 'kdone') cardDone();
+    else if (a === 'kretry') openCard(CARDS.indexOf(K.c), K.purpose);
+    else if (a === 'kswap') openCard(pickCard(CARDS.indexOf(K.c)), K.purpose);
+    else if (a === 'hintp') hintPanel();
+    else if (a === 'cards') cardList();
+    else if (a === 'replay') paraAnim();
+    else if (a === 'mmore') { closeModal(); const L = G.L; start(L); }
+    else if (a === 'gnext') { closeModal(); G = null; show('guess'); nextGuess(); }
+    else if (a === 'gbuild') { closeModal(); start(GU.L, 'guess'); }
+    else if (a === 'gagain') { closeModal(); guessStart(); }
+    else if (a === 'dagain') { closeModal(); duelStart(DU.tier); }
+    else if (a === 'home') { closeModal(); cancelAnimationFrame(AN); if (GU) clearInterval(GU.iv); if (DU) { clearTimeout(DU.cdt); DU.over = true; } G = null; renderHome(); show('home'); }
+    else if (a === 'next') { closeModal(); cancelAnimationFrame(AN); start(G.nextL); }
+    else if (a === 'rush') { closeModal(); startRush(); }
+    else if (a === 'csave') saveCreation();
+    else if (a === 'gallery') { closeModal(); G = null; renderHome(); show('home'); gallery(); }
+    else if (a === 'cundo' && CLOUD) { if (!LASTSUB) return; api('withdraw', LASTSUB).then(r => modal(`<h3>${r.ok ? '已撤回' : '沒辦法撤回'}</h3>${say(r.ok ? '投稿已經撤回了。想重新拼的話，再到「自由創作」吧！' : '這個作品已經被審核過了，沒辦法再撤回。')}<div class="acts"><button class="goldb" data-a="home">回首頁</button></div>`)).catch(() => toast('連不上網路，沒辦法撤回')); LASTSUB = null; }
+    else if (a === 'cundo') { CRE = CRE.filter(c => c.id !== LASTC); save(); renderHome(); modal(`<h3>已撤回</h3>${say('作品已經拿掉了。想重新拼的話，再到「自由創作」吧！')}<div class="acts"><button class="goldb" data-a="home">回首頁</button></div>`); }
+    else if (a === 'apanel') adminPanel();
+    else if (a === 'amanage') gallery(true);
+    else if (a === 'aexit') { exitAdmin(); closeModal(); }
+    else if (a === 'apin') { if (!ADM) return; chgScreen(); }
+    else if (a === 'alogin') doLogin();
+    else if (a === 'clogin') cloudLogin();
+    else if (a === 'cpw') { if (ADM) cpwScreen(); }
+    else if (a === 'cpw2') { if (ADM) cloudChgPw(); }
+    else if (a === 'aset') { if (!A.auth) doSet(false); }
+    else if (a === 'achg') { if (ADM) doSet(true); }
+    else if (a === 'acreate') { if (!ADM) return; A.create = !A.create; saveA(); renderHome(); adminPanel(); }
+    else if (a === 'abest') { if (!ADM) return; if (b.textContent === '確定清除？') { A.best = 0; A.gbest = 0; saveA(); renderHome(); adminPanel('攤位最高紀錄已清除。'); } else b.textContent = '確定清除？'; }
+    else if (a === 'aclear') { if (!ADM) return; if (b.textContent === '確定清除？') { CRE = []; save(); renderHome(); adminPanel('全部作品已清除。'); } else b.textContent = '確定清除？'; }
+    else if (a === 'aexport') { if (!ADM) return; modal(`<h3>匯出作品備份</h3><p class="muted">共 ${CRE.length} 個作品。把下面整段文字複製起來，存到備忘錄或傳給自己；之後在「匯入」貼上就能還原。</p><textarea class="bk" id="bkText" readonly>${esc(JSON.stringify(CRE))}</textarea><div class="acts"><button class="glass" data-a="apanel">回管理面板</button><button class="goldb" data-a="acopy">複製文字</button></div>`); }
+    else if (a === 'acopy') { const t = $('bkText'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('已複製'), () => { try { document.execCommand('copy'); toast('已複製'); } catch (e) { toast('請長按文字手動複製'); } }); }
+    else if (a === 'aimport') { if (!ADM) return; modal(`<h3>匯入作品備份</h3><p class="muted">把之前匯出的文字貼在下面。已經有的作品不會重複加入。</p><textarea class="bk" id="bkText" placeholder="在這裡貼上備份文字"></textarea><div class="acts"><button class="glass" data-a="apanel">取消</button><button class="goldb" data-a="aimp2">匯入</button></div>`); }
+    else if (a === 'aimp2') { if (ADM) doImport(); }
+    else if (a === 'reset') { const keep = S.sound; S = fresh(); S.sound = keep; ADM = false; save(); renderHome();
+      modal(`<h3>歡迎新玩家！</h3>${say('先選一下題目程度吧：')}<div class="acts" style="justify-content:center"><button class="goldb" data-g="elem">國小</button><button class="goldb" data-g="adv">國中以上</button></div>`); } }
+});
+$('back').onclick = () => { cancelAnimationFrame(AN); G = null; renderHome(); show('home'); };
+$('resetBtn').onclick = () => modal(`<h3>換下一位玩家？</h3>${say('會清除這台裝置上的智慧幣、過關紀錄和知識卡，智慧幣重設為 3 枚。玩家出題的作品會保留。')}<div class="acts"><button class="glass" data-a="close">取消</button><button class="goldb" data-a="reset">確定重新開始</button></div>`);
+addEventListener('resize', () => { if (G && G.pieces && $('play').classList.contains('on')) layout(); if ($('duel').classList.contains('on') && BA) { BA.layout(); BB.layout(); } });
+(function sky() {
+  const c = $('sky'), g = c.getContext('2d'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches; let W, H, D, st = [], sh = null, nextSh = 3000, last = 0;
+  function rs() { D = Math.min(2, devicePixelRatio || 1); W = c.width = innerWidth*D; H = c.height = innerHeight*D;
+    st = Array.from({length: Math.round(innerWidth*innerHeight/3800)}, () => { const r = Math.random(); return {x: Math.random()*W, y: Math.random()*H, r: (0.4 + r*r*r*1.8)*D, p: Math.random()*6.28, s: 0.4 + Math.random()*1.6, c: r > .9 ? '#ffe2b0' : r > .8 ? '#b8dcff' : '#ffffff', v: (0.6 + r)*0.012*D}; }); }
+  function fr(t) { requestAnimationFrame(fr); if (t - last < 45) return; const dt = Math.min(100, t - last); last = t; g.clearRect(0, 0, W, H);
+    for (const s of st) { if (!RM) { s.x += s.v*dt/16; if (s.x > W) s.x = 0; } const a = RM ? .8 : .3 + .7*(.5 + .5*Math.sin(s.p + t/1000*s.s)); g.globalAlpha = a; g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.283); g.fill();
+      if (s.r > 1.7*D) { g.globalAlpha = a*.5; g.fillRect(s.x - s.r*3, s.y - .4*D, s.r*6, .8*D); g.fillRect(s.x - .4*D, s.y - s.r*3, .8*D, s.r*6); } }
+    if (!RM) { nextSh -= dt; if (!sh && nextSh < 0) { sh = {x: Math.random()*W*.7 + W*.2, y: Math.random()*H*.35, t: 0, a: 2.4 + Math.random()*.5}; nextSh = 5000 + Math.random()*6000; }
+      if (sh) { sh.t += dt/900; const L = 160*D, x = sh.x + Math.cos(sh.a)*sh.t*W*.35, y = sh.y + Math.sin(sh.a)*sh.t*W*.35, gr = g.createLinearGradient(x, y, x - Math.cos(sh.a)*L, y - Math.sin(sh.a)*L);
+        gr.addColorStop(0, '#ffffffee'); gr.addColorStop(1, '#ffffff00'); g.globalAlpha = Math.sin(Math.min(1, sh.t)*Math.PI); g.strokeStyle = gr; g.lineWidth = 2*D; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(sh.a)*L, y - Math.sin(sh.a)*L); g.stroke(); if (sh.t >= 1) sh = null; } }
+    g.globalAlpha = 1; }
+  rs(); addEventListener('resize', rs); requestAnimationFrame(fr);
+})();
+renderHome();
+const hot = window.claude && window.claude.hot;
+if (hot) { hot.snapshot(() => ({n: G && G.L && G.L.n && G.mode === 'level' ? G.L.n : 0})); hot.ready(d => { if (d && d.n) start(LEVELS.find(l => l.n === d.n)); }); }
+}
+
+</script>
+</body>
+</html>
